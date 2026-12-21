@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { getDummyHash } from "@/lib/passwords";
 
 export type VerifiedUser = {
   id: string;
@@ -9,10 +10,6 @@ export type VerifiedUser = {
   email: string;
   role: "admin" | "editor";
 };
-
-// Compared against when the email is unknown, so timing does not reveal
-// whether an account exists.
-const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
 export async function verifyCredentials(
   email: string,
@@ -26,7 +23,7 @@ export async function verifyCredentials(
     .from(users)
     .where(eq(users.email, normalized))
     .limit(1);
-  const ok = await bcrypt.compare(password, row?.passwordHash ?? DUMMY_HASH);
+  const ok = await bcrypt.compare(password, row?.passwordHash ?? (await getDummyHash()));
   if (!row || !ok) return null;
   return {
     id: String(row.id),

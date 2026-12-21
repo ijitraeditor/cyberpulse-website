@@ -1,7 +1,7 @@
-import bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
 import { fileURLToPath } from "node:url";
 import { db, pool } from "./index";
+import { hashPassword } from "../lib/passwords";
 import { importantDates, settings, users } from "./schema";
 
 const EDITION = Number(process.env.ACTIVE_EDITION ?? 2027);
@@ -42,7 +42,7 @@ export async function seed(): Promise<void> {
   if (!email || !password) {
     throw new Error("SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be set");
   }
-  const hash = await bcrypt.hash(password, 12);
+  const hash = await hashPassword(password);
   await db
     .insert(users)
     .values({ name: "Admin", email, passwordHash: hash, role: "admin" })
