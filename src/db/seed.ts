@@ -1,0 +1,61 @@
+import bcrypt from "bcryptjs";
+import { and, eq } from "drizzle-orm";
+import { fileURLToPath } from "node:url";
+import { db, pool } from "./index";
+import { importantDates, settings, users } from "./schema";
+
+const EDITION = Number(process.env.ACTIVE_EDITION ?? 2027);
+
+const DATES: { label: string; date: string }[] = [
+  { label: "Paper submission", date: "2027-03-15" },
+  { label: "Acceptance notification", date: "2027-04-30" },
+  { label: "Visa letter requests", date: "2027-05-15" },
+  { label: "Camera-ready & author registration", date: "2027-05-31" },
+  { label: "Early Bird ends", date: "2027-05-31" },
+];
+
+/** Idempotent: safe to run repeatedly. */
+export async function seed(): Promise<void> {
+  await db
+    .insert(settings)
+    .values({
+      id: 1,
+      edition: EDITION,
+      locationLine: "Messiah University · Mechanicsburg, PA",
+      ieeeStatusText: "IEEE technical co-sponsorship requested",
+    })
+    .onDuplicateKeyUpdate({ set: { id: 1 } }); // keep existing values
+
+  for (const [i, d] of DATES.entries()) {
+    const existing = await db
+      .select({ id: importantDates.id })
+      .from(importantDates)
+      .where(and(eq(importantDates.edition, EDITION), eq(importantDates.label, d.label)))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(importantDates).values({ edition: EDITION, ...d, sortOrder: i });
+    }
+  }
+
+  const email = process.env.SEED_ADMIN_EMAIL;
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!email || !password) {
+    throw new Error("SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be set");
+  }
+  const hash = await bcrypt.hash(password, 12);
+  await db
+    .insert(users)
+    .values({ name: "Admin", email, passwordHash: hash, role: "admin" })
+    .onDuplicateKeyUpdate({ set: { email } }); // never overwrite an existing user
+}
+
+const isMain = process.argv[1] === fileURLToPath(import.meta.url);
+if (isMain) {
+  seed()
+    .then(() => console.log("Seed complete"))
+    .catch((e) => {
+      console.error(e);
+      process.exitCode = 1;
+    })
+    .finally(() => pool.end());
+}

@@ -8,11 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --dir tests/unit",
-    "test:db": "vitest run --dir tests/db --passWithNoTests",
+    "test:db": "vitest run -c vitest.db.config.ts --passWithNoTests",
     "test:e2e": "playwright test",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/db/seed.ts",
+    "db:generate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs migrate",
+    "db:seed": "tsx --env-file=.env src/db/seed.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
