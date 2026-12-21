@@ -1,0 +1,11 @@
+.superpowers/
+.worktrees/
+node_modules/
+.next/
+.env
+.env*.local
+.env.test
+!.env.example
+/uploads-dev/
+/test-results/
+/playwright-report/
