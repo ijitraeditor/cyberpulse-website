@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CTA, NAV_ITEMS, isGroup } from "@/lib/nav";
@@ -10,7 +11,9 @@ import { MobileNav } from "./MobileNav";
 const linkClass =
   "inline-flex min-h-11 items-center rounded px-1 text-sm font-semibold text-[#CADFED] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky";
 
-export function Header({ transparentOnTop = false }: { transparentOnTop?: boolean }) {
+export function Header({ transparentOnTop: transparentProp = false }: { transparentOnTop?: boolean }) {
+  const pathname = usePathname();
+  const transparentOnTop = transparentProp || pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
@@ -33,7 +36,7 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
         Skip to content
       </a>
       <header
-        className={`sticky top-0 z-40 transition-colors duration-200 ${
+        className={`${transparentOnTop ? "fixed inset-x-0" : "sticky"} top-0 z-40 transition-colors duration-200 ${
           solid ? "bg-navy shadow-md" : "bg-transparent"
         }`}
       >

@@ -1,7 +1,19 @@
+import { Hero } from "@/components/site/Hero";
+import type { Settings } from "@/db/schema";
+
+// TODO(Task 13): getSettings()
+const defaultSettings: Settings = {
+  id: 1,
+  edition: 2027,
+  conferenceStartsAt: null,
+  conferenceEndsAt: null,
+  locationLine: "Messiah University, Mechanicsburg, PA",
+  submissionUrl: null,
+  contactEmail: "",
+  ieeeStatusText: "",
+  updatedAt: new Date(0),
+} as Settings;
+
 export default function Home() {
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-      <h1 className="font-heading text-4xl font-bold text-navy">CyberPulse 2027</h1>
-    </div>
-  );
+  return <Hero settings={defaultSettings} />;
 }
