@@ -1,7 +1,13 @@
+import { Suspense } from "react";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { getSettings } from "@/db/queries/settings";
 
-// contactEmail is wired from settings in a later task.
+async function SiteFooter() {
+  const { contactEmail } = await getSettings();
+  return <Footer contactEmail={contactEmail || undefined} />;
+}
+
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -9,7 +15,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer />
+      <Suspense fallback={<Footer />}>
+        <SiteFooter />
+      </Suspense>
     </>
   );
 }

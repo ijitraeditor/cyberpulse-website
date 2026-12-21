@@ -26,3 +26,40 @@ export function formatDateRange(start: Date | null, end: Date | null): string {
   if (a.year === b.year) return `${a.month} ${a.day} – ${b.month} ${b.day}, ${a.year}`;
   return `${formatEventDate(start)} – ${formatEventDate(end)}`;
 }
+
+const WALL_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+function nyOffsetMs(utcMs: number): number {
+  const f = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(new Date(utcMs));
+  const g = (t: string) => Number(f.find((p) => p.type === t)!.value);
+  const asUtc = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second"));
+  return asUtc - Math.floor(utcMs / 1000) * 1000;
+}
+
+/** Interprets "YYYY-MM-DDTHH:mm" (datetime-local) as America/New_York wall time; returns the UTC Date. */
+export function nyWallToUtc(wall: string): Date | null {
+  const m = WALL_RE.exec(wall.trim());
+  if (!m) return null;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  const naive = Date.UTC(y, mo - 1, d, h, mi);
+  const check = new Date(naive);
+  if (check.getUTCMonth() !== mo - 1 || check.getUTCHours() !== h) return null;
+  // Two-pass so times near a DST transition resolve consistently.
+  let utc = naive - nyOffsetMs(naive);
+  utc = naive - nyOffsetMs(utc);
+  return new Date(utc);
+}
+
+/** Formats a UTC Date as New York wall time for a datetime-local input ("" when null). */
+export function utcToNyWall(d: Date | null | undefined): string {
+  if (!d) return "";
+  const f = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  }).formatToParts(d);
+  const g = (t: string) => f.find((p) => p.type === t)!.value;
+  return `${g("year")}-${g("month")}-${g("day")}T${g("hour")}:${g("minute")}`;
+}

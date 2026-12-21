@@ -1,19 +1,15 @@
+import { Suspense } from "react";
 import { Hero } from "@/components/site/Hero";
-import type { Settings } from "@/db/schema";
+import { getSettings } from "@/db/queries/settings";
 
-// TODO(Task 13): getSettings()
-const defaultSettings: Settings = {
-  id: 1,
-  edition: 2027,
-  conferenceStartsAt: null,
-  conferenceEndsAt: null,
-  locationLine: "Messiah University, Mechanicsburg, PA",
-  submissionUrl: null,
-  contactEmail: "",
-  ieeeStatusText: "",
-  updatedAt: new Date(0),
-} as Settings;
+async function HomeHero() {
+  return <Hero settings={await getSettings()} />;
+}
 
 export default function Home() {
-  return <Hero settings={defaultSettings} />;
+  return (
+    <Suspense fallback={null}>
+      <HomeHero />
+    </Suspense>
+  );
 }
