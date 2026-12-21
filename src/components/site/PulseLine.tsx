@@ -38,8 +38,8 @@ export function PulseLine() {
         d="M0 70 L300 70 L330 70 L345 40 L360 100 L380 10 L400 110 L415 60 L430 70 L700 70 L720 55 L735 85 L750 70 L1200 70"
         fill="none"
         stroke="url(#pulse-grad)"
-        strokeWidth="2.2"
-        vectorEffect="non-scaling-stroke"
+        strokeWidth="2"
+        pathLength="1"
       />
     </svg>
   );

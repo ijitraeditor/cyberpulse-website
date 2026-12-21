@@ -163,8 +163,8 @@
   }
 }
 .pulse-draw {
-  stroke-dasharray: 1400;
-  stroke-dashoffset: 1400;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
   animation: pulse-draw 4s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {

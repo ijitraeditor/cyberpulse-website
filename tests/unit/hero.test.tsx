@@ -62,6 +62,14 @@ describe("Hero", () => {
     expect(container.querySelector("svg path")).toHaveClass("pulse-draw");
   });
 
+  it("uses a normalized dash length that is independent of element width", () => {
+    mockMatchMedia(false);
+    const { container } = render(<Hero settings={base} />);
+    const path = container.querySelector("svg path");
+    expect(path).toHaveAttribute("pathLength", "1");
+    expect(path).not.toHaveAttribute("vector-effect");
+  });
+
   it("keeps the pulse line static under reduced motion", () => {
     mockMatchMedia(true);
     const { container } = render(<Hero settings={base} />);
