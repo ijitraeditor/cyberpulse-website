@@ -3,7 +3,7 @@ import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { listMessages, type ContactMessage } from "@/db/queries/messages";
-import { requireRole } from "@/lib/auth-guard";
+import { requirePageRole } from "@/lib/require-page-role";
 import { deleteMessage, markMessageRead } from "./actions";
 
 export const metadata = { title: "Messages · CyberPulse admin" };
@@ -20,7 +20,7 @@ function weight(m: ContactMessage, content: React.ReactNode) {
 }
 
 async function Messages() {
-  await requireRole("admin");
+  await requirePageRole("admin");
   const messages = await listMessages();
   const unread = messages.filter((m) => !m.readAt).length;
   return (

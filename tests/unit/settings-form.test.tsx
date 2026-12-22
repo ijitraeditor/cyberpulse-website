@@ -40,3 +40,13 @@ describe("SettingsForm", () => {
     expect(sent.get("locationLine")).toBe("New place");
   });
 });
+
+describe("SettingsForm form-level errors", () => {
+  it("shows them", async () => {
+    saveSettings.mockResolvedValue({ ok: false, errors: { form: ["Your session expired."] } });
+    const user = userEvent.setup();
+    render(<SettingsForm defaults={defaults} />);
+    await user.click(screen.getByRole("button", { name: "Save settings" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your session expired.");
+  });
+});

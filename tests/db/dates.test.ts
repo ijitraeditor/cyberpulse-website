@@ -90,6 +90,16 @@ describe("important dates actions", () => {
     expect(updateTag).not.toHaveBeenCalled();
   });
 
+  it("cannot update or delete another edition's date", async () => {
+    await db.insert(importantDates).values({ edition: 2026, label: "Old", date: "2026-01-01" });
+    const [{ id }] = await rows();
+    updateTag.mockReset();
+    expect((await updateDate(id, valid)).ok).toBe(false);
+    expect((await deleteDate(id)).ok).toBe(false);
+    expect(await rows()).toMatchObject([{ id, edition: 2026, label: "Old" }]);
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+
   it("maps form data for create and update", async () => {
     const fd = new FormData();
     fd.set("label", "From form");

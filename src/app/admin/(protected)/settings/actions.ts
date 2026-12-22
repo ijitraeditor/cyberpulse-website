@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { requireRole } from "@/lib/auth-guard";
+import { guardForm } from "@/lib/form-guard";
 import { revalidatePublic } from "@/lib/revalidate";
 import { nyWallToUtc } from "@/lib/time";
 import { settingsSchema } from "@/lib/validation";
@@ -51,12 +52,14 @@ export async function saveSettings(
     const d = nyWallToUtc(raw);
     return d ? d.toISOString() : "invalid";
   };
-  return updateSettings({
-    conferenceStartsAt: toUtc("conferenceStartsAt"),
-    conferenceEndsAt: toUtc("conferenceEndsAt"),
-    locationLine: str("locationLine"),
-    submissionUrl: str("submissionUrl"),
-    contactEmail: str("contactEmail"),
-    ieeeStatusText: str("ieeeStatusText"),
-  });
+  return guardForm(() =>
+    updateSettings({
+      conferenceStartsAt: toUtc("conferenceStartsAt"),
+      conferenceEndsAt: toUtc("conferenceEndsAt"),
+      locationLine: str("locationLine"),
+      submissionUrl: str("submissionUrl"),
+      contactEmail: str("contactEmail"),
+      ieeeStatusText: str("ieeeStatusText"),
+    }),
+  );
 }

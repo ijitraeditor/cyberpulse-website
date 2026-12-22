@@ -82,6 +82,9 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
         errors={errors.contactEmail} />
       <Field name="ieeeStatusText" label="IEEE status text" defaultValue={defaults.ieeeStatusText}
         errors={errors.ieeeStatusText} />
+      <p role="alert" className="text-sm text-destructive">
+        {errors.form?.join(" ")}
+      </p>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save settings"}

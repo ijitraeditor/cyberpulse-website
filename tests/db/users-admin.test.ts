@@ -106,13 +106,14 @@ describe("authorization", () => {
     const before = await rows();
     for (const call of [
       () => createUser(newUser),
-      () => createUserAction(null, new FormData()),
       () => updateUserRole(editor, "admin"),
       () => resetPassword(admin, "another-long-password"),
       () => deleteUser(admin),
     ]) {
       await expect(call()).rejects.toMatchObject({ code: "FORBIDDEN" });
     }
+    // The form adapter reports it on the form instead of throwing.
+    expect(await createUserAction(null, new FormData())).toMatchObject({ ok: false });
     expect(await rows()).toEqual(before);
   });
 

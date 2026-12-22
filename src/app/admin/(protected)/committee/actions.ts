@@ -4,6 +4,7 @@ import { and, asc, eq, max } from "drizzle-orm";
 import { db } from "@/db";
 import { committeeMembers } from "@/db/schema";
 import { requireRole } from "@/lib/auth-guard";
+import { guardForm } from "@/lib/form-guard";
 import type { CommitteeGroup } from "@/lib/committee";
 import { activeEdition } from "@/lib/edition";
 import { revalidatePublic } from "@/lib/revalidate";
@@ -192,5 +193,5 @@ export async function saveMember(
   _prev: MemberFormState,
   formData: FormData,
 ): Promise<MemberFormState> {
-  return id === null ? createMember(formData) : updateMember(id, formData);
+  return guardForm(() => (id === null ? createMember(formData) : updateMember(id, formData)));
 }

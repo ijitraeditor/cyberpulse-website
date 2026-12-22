@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { insertUser, removeUser, setUserPasswordHash, setUserRole, type GuardedOutcome } from "@/db/queries/users";
 import { requireRole } from "@/lib/auth-guard";
+import { guardForm } from "@/lib/form-guard";
 import { hashPassword } from "@/lib/passwords";
 import { fieldErrors, newUserSchema, passwordSchema, userRoleSchema } from "@/lib/validation";
 
@@ -62,8 +63,7 @@ export async function resetPassword(id: number, newPassword: string): Promise<Us
 
 /** useActionState adapter for createUser. */
 export async function createUserAction(_prev: UserFormState, formData: FormData): Promise<UserFormState> {
-  await requireRole("admin");
-  return createUser(Object.fromEntries(formData));
+  return guardForm(() => createUser(Object.fromEntries(formData)));
 }
 
 /** useActionState adapter for resetPassword. */
@@ -72,6 +72,5 @@ export async function resetPasswordAction(
   _prev: UserFormState,
   formData: FormData,
 ): Promise<UserFormState> {
-  await requireRole("admin");
-  return resetPassword(id, String(formData.get("password") ?? ""));
+  return guardForm(() => resetPassword(id, String(formData.get("password") ?? "")));
 }

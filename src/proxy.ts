@@ -6,6 +6,9 @@ import { auth } from "@/auth";
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;
   if (pathname === "/admin/login" || req.auth) return NextResponse.next();
+  // Server actions check the role themselves. Redirecting one here would replace
+  // the screen, and lose what was typed, instead of showing "session expired".
+  if (req.method === "POST" && req.headers.has("next-action")) return NextResponse.next();
   const url = new URL("/admin/login", req.nextUrl);
   url.searchParams.set("next", pathname + search);
   return NextResponse.redirect(url);

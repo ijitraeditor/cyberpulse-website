@@ -4,6 +4,7 @@ import { and, eq, max } from "drizzle-orm";
 import { db } from "@/db";
 import { sponsors, sponsorTiers } from "@/db/schema";
 import { requireRole } from "@/lib/auth-guard";
+import { guardForm } from "@/lib/form-guard";
 import { activeEdition } from "@/lib/edition";
 import { revalidatePublic } from "@/lib/revalidate";
 import type { SponsorTierName } from "@/lib/sponsors";
@@ -164,7 +165,7 @@ export async function saveSponsor(
   _prev: SponsorFormState,
   formData: FormData,
 ): Promise<SponsorFormState> {
-  return id === null ? createSponsor(formData) : updateSponsor(id, formData);
+  return guardForm(() => (id === null ? createSponsor(formData) : updateSponsor(id, formData)));
 }
 
 /** useActionState adapter for a tier form. */
@@ -173,5 +174,5 @@ export async function saveTierAction(
   _prev: SponsorFormState,
   formData: FormData,
 ): Promise<SponsorFormState> {
-  return saveTier(name, formData);
+  return guardForm(() => saveTier(name, formData));
 }

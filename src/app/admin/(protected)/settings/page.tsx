@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { getSettingsStrict } from "@/db/queries/settings";
-import { requireRole } from "@/lib/auth-guard";
+import { requirePageRole } from "@/lib/require-page-role";
 import { utcToNyWall } from "@/lib/time";
 import { SettingsForm } from "./SettingsForm";
 
 async function SettingsEditor() {
-  await requireRole("admin");
+  await requirePageRole("admin");
   const s = await getSettingsStrict();
   return (
     <>

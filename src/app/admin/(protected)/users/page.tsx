@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { DataTable } from "@/components/admin/DataTable";
 import { listUsers } from "@/db/queries/users";
-import { requireRole } from "@/lib/auth-guard";
+import { requirePageRole } from "@/lib/require-page-role";
 import { deleteUser } from "./actions";
 import { ResetPassword } from "./ResetPassword";
 import { RoleButton } from "./RoleButton";
@@ -11,7 +11,7 @@ import { UserForm } from "./UserForm";
 export const metadata = { title: "Users · CyberPulse admin" };
 
 async function Users() {
-  const me = await requireRole("admin");
+  const me = await requirePageRole("admin");
   const users = await listUsers();
   const isMe = (id: number) => String(id) === me.id;
   return (
