@@ -19,7 +19,9 @@ const member = (over: Partial<CommitteeMember> = {}): CommitteeMember => ({
 });
 const groups = (over: Partial<CommitteeGroups> = {}): CommitteeGroups => ({
   general_chair: [],
+  publication_chair: [],
   tpc_chair: [],
+  program_committee: [],
   organizing: [],
   advisory: [],
   ...over,
@@ -39,14 +41,18 @@ describe("CommitteeGrid", () => {
         groups={groups({
           advisory: [member({ id: 4 })],
           organizing: [member({ id: 3 })],
+          program_committee: [member({ id: 6 })],
           tpc_chair: [member({ id: 2 })],
+          publication_chair: [member({ id: 5 })],
           general_chair: [member({ id: 1 })],
         })}
       />,
     );
     expect(headings()).toEqual([
-      "General Chair",
-      "Technical Program Chairs",
+      "General Chairs",
+      "Publication Chair",
+      "TPC Chair",
+      "Program Committee Chairs",
       "Organizing Committee",
       "International Advisory Board",
     ]);
@@ -76,5 +82,20 @@ describe("CommitteeGrid", () => {
     );
     expect(screen.getByRole("img", { name: "Grace in uniform" })).toHaveAttribute("src", "/uploads/committee/a.png");
     expect(screen.queryByText("GH")).toBeNull();
+  });
+
+  it("shows a photo placeholder for unfilled seats and hides an empty country", () => {
+    render(
+      <CommitteeGrid
+        groups={groups({
+          program_committee: [
+            member({ group: "program_committee", name: "To be announced", country: "" }),
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByTestId("photo-placeholder")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText("TB")).toBeNull();
+    expect(screen.getByRole("listitem").querySelectorAll("p")).toHaveLength(2);
   });
 });

@@ -1,4 +1,11 @@
-import { COMMITTEE_GROUPS, COMMITTEE_HEADINGS, initials, type CommitteeGroups } from "@/lib/committee";
+import { UserRound } from "lucide-react";
+import {
+  COMMITTEE_GROUPS,
+  COMMITTEE_HEADINGS,
+  initials,
+  isPlaceholder,
+  type CommitteeGroups,
+} from "@/lib/committee";
 
 export function CommitteeGrid({ groups }: { groups: CommitteeGroups }) {
   const filled = COMMITTEE_GROUPS.filter((g) => groups[g].length > 0);
@@ -25,6 +32,14 @@ export function CommitteeGrid({ groups }: { groups: CommitteeGroups }) {
                     loading="lazy"
                     className="size-20 shrink-0 rounded-full object-cover"
                   />
+                ) : isPlaceholder(m.name) ? (
+                  <span
+                    aria-hidden="true"
+                    data-testid="photo-placeholder"
+                    className="flex size-20 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-sky bg-paper text-navy-700"
+                  >
+                    <UserRound className="size-10" strokeWidth={1.5} />
+                  </span>
                 ) : (
                   <span
                     aria-hidden="true"
@@ -37,7 +52,7 @@ export function CommitteeGrid({ groups }: { groups: CommitteeGroups }) {
                   <h3 className="font-heading text-lg font-semibold text-navy">{m.name}</h3>
                   <p className="text-sm text-ink">{m.title}</p>
                   <p className="text-sm text-gray">{m.affiliation}</p>
-                  <p className="text-sm text-gray">{m.country}</p>
+                  {m.country ? <p className="text-sm text-gray">{m.country}</p> : null}
                 </div>
               </li>
             ))}

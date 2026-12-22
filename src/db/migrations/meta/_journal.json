@@ -8,6 +8,13 @@
       "when": 1797886246477,
       "tag": "0000_puzzling_night_nurse",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1797962691690,
+      "tag": "0001_pale_doctor_strange",
+      "breakpoints": true
     }
   ]
 }

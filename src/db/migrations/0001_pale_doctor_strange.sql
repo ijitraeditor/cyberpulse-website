@@ -1,0 +1,1 @@
+ALTER TABLE `committee_members` MODIFY COLUMN `group` enum('general_chair','tpc_chair','organizing','advisory','publication_chair','program_committee') NOT NULL;

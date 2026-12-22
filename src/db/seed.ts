@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { db, pool } from "./index";
 import { activeEdition } from "../lib/edition";
 import { hashPassword } from "../lib/passwords";
-import { importantDates, settings, sponsorTiers, users } from "./schema";
+import { committeeMembers, importantDates, settings, sponsorTiers, users } from "./schema";
+import { COMMITTEE_SEED } from "../lib/committee";
 import { DEFAULT_BENEFITS, SPONSOR_TIERS } from "../lib/sponsors";
 
 const EDITION = activeEdition();
@@ -48,6 +49,18 @@ export async function seed(): Promise<void> {
     if (existing.length === 0) {
       await db.insert(sponsorTiers).values({ edition: EDITION, name, benefits: DEFAULT_BENEFITS });
     }
+  }
+
+  // Only for an edition with no committee yet, so organizer edits and deletions stick.
+  const anyMember = await db
+    .select({ id: committeeMembers.id })
+    .from(committeeMembers)
+    .where(eq(committeeMembers.edition, EDITION))
+    .limit(1);
+  if (anyMember.length === 0) {
+    await db
+      .insert(committeeMembers)
+      .values(COMMITTEE_SEED.map((m, i) => ({ edition: EDITION, ...m, sortOrder: i })));
   }
 
   const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();

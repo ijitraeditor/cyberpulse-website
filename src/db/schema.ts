@@ -48,7 +48,14 @@ export const importantDates = mysqlTable("important_dates", {
 export const committeeMembers = mysqlTable("committee_members", {
   id: serial("id").primaryKey(),
   edition: edition(),
-  group: mysqlEnum("group", ["general_chair", "tpc_chair", "organizing", "advisory"]).notNull(),
+  group: mysqlEnum("group", [
+    "general_chair",
+    "tpc_chair",
+    "organizing",
+    "advisory",
+    "publication_chair",
+    "program_committee",
+  ]).notNull(),
   name: varchar("name", { length: 160 }).notNull(),
   title: varchar("title", { length: 160 }).notNull(),
   affiliation: varchar("affiliation", { length: 255 }).notNull(),
