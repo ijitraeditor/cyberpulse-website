@@ -70,6 +70,24 @@ describe("ConfirmDelete", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Already gone");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+
+  it("cannot be dismissed while the delete is pending, so a failure is still shown", async () => {
+    let finish!: (r: { ok: false; errors: Record<string, string[]> }) => void;
+    const action = vi.fn(() => new Promise<{ ok: false; errors: Record<string, string[]> }>((r) => (finish = r)));
+    const user = userEvent.setup();
+    render(<ConfirmDelete itemName="X" action={action} />);
+    await user.click(screen.getByRole("button", { name: "Delete X" }));
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    finish({ ok: false, errors: { form: ["Already gone"] } });
+    expect(await screen.findByText("Already gone")).toBeInTheDocument();
+    // Once settled it can be closed again.
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
 });
 
 describe("DataTable", () => {

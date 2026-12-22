@@ -52,7 +52,9 @@ export function ConfirmDelete({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
+        // Closing mid-delete would hide a failure, so Escape, Cancel and Close wait.
+        if (pending) return details.cancel();
         setOpen(next);
         setError("");
       }}
@@ -67,7 +69,9 @@ export function ConfirmDelete({
           {error}
         </p>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />} disabled={pending}>
+            Cancel
+          </DialogClose>
           <Button variant="destructive" onClick={confirm} disabled={pending}>
             {pending ? "Deleting…" : "Delete"}
           </Button>

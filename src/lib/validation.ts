@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COMMITTEE_GROUPS } from "@/lib/committee";
 
 const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 
@@ -38,3 +39,18 @@ export const importantDateSchema = z.object({
 });
 
 export type ImportantDateInput = z.infer<typeof importantDateSchema>;
+
+const requiredText = (label: string, max: number) =>
+  z.string().trim().min(1, `${label} is required`).max(max, `Use ${max} characters or fewer`);
+
+export const committeeGroupSchema = z.enum(COMMITTEE_GROUPS, { error: "Choose a group" });
+
+export const committeeMemberSchema = z.object({
+  group: committeeGroupSchema,
+  name: requiredText("Name", 160),
+  title: requiredText("Title", 160),
+  affiliation: requiredText("Affiliation", 255),
+  country: requiredText("Country", 120),
+  // Required only with a photo; the action checks that.
+  photoAlt: z.string().trim().max(255, "Use 255 characters or fewer"),
+});

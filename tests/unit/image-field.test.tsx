@@ -16,15 +16,17 @@ const inputs = () => ({
 });
 
 describe("ImageField", () => {
-  it("renders a labelled file input and a required alt text input", () => {
+  it("renders a labelled file input and an alt text input, required once there is an image", async () => {
     render(<ImageField name="photo" altName="photoAlt" />);
     const { file, alt } = inputs();
     expect(file).toHaveAttribute("type", "file");
     expect(file).toHaveAttribute("name", "photo");
     expect(file).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
     expect(alt).toHaveAttribute("name", "photoAlt");
-    expect(alt).toBeRequired();
+    expect(alt).not.toBeRequired();
     expect(screen.queryByRole("img")).toBeNull();
+    await userEvent.setup().upload(file, png());
+    expect(alt).toBeRequired();
   });
 
   it("previews the existing image, then the selected file, and restores on form reset", async () => {

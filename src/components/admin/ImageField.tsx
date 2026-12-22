@@ -21,11 +21,14 @@ export function ImageField({
   altName,
   defaultPath,
   defaultAlt = "",
+  errors,
 }: {
   name: string;
   altName: string;
   defaultPath?: string | null;
   defaultAlt?: string;
+  /** Messages from the server for the file and the alt text. */
+  errors?: { file?: string; alt?: string };
 }) {
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -63,6 +66,7 @@ export function ImageField({
   const src = preview ?? defaultPath;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const fileError = error || errors?.file;
 
   return (
     <div className="space-y-3">
@@ -75,15 +79,15 @@ export function ImageField({
           type="file"
           accept={IMAGE_TYPES.join(",")}
           onChange={(e) => onFileChange(e.currentTarget)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+          aria-invalid={fileError ? true : undefined}
+          aria-describedby={fileError ? `${hintId} ${errorId}` : hintId}
           className="block w-full rounded-lg text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-transparent file:px-3 file:py-1.5 file:font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         />
         <p id={hintId} className="text-sm text-muted-foreground">
           JPG, PNG, or WebP, up to 2 MB.
         </p>
         <p id={errorId} aria-live="polite" className="text-sm text-destructive">
-          {error}
+          {fileError}
         </p>
       </div>
       {src && (
@@ -91,17 +95,21 @@ export function ImageField({
         <img src={src} alt={alt || "Image preview"} className="max-h-40 max-w-full rounded-md border object-contain" />
       )}
       <div className="space-y-1.5">
-        <Label htmlFor={`${id}-alt`}>Alt text (required)</Label>
+        <Label htmlFor={`${id}-alt`}>Alt text (required with an image)</Label>
         <Input
           id={`${id}-alt`}
           name={altName}
-          required
+          required={Boolean(src)}
           defaultValue={defaultAlt}
           onChange={(e) => setAlt(e.currentTarget.value)}
-          aria-describedby={`${id}-alt-hint`}
+          aria-invalid={errors?.alt ? true : undefined}
+          aria-describedby={errors?.alt ? `${id}-alt-hint ${id}-alt-error` : `${id}-alt-hint`}
         />
         <p id={`${id}-alt-hint`} className="text-sm text-muted-foreground">
           Describe the image for people who can&apos;t see it.
+        </p>
+        <p id={`${id}-alt-error`} aria-live="polite" className="text-sm text-destructive">
+          {errors?.alt}
         </p>
       </div>
     </div>

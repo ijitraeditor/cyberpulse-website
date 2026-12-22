@@ -1,0 +1,80 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { CommitteeGrid } from "@/components/site/CommitteeGrid";
+import type { CommitteeMember } from "@/db/schema";
+import type { CommitteeGroups } from "@/lib/committee";
+
+const member = (over: Partial<CommitteeMember> = {}): CommitteeMember => ({
+  id: 1,
+  edition: 2027,
+  group: "advisory",
+  name: "Dr. Grace Brewster Hopper",
+  title: "Rear Admiral",
+  affiliation: "US Navy",
+  country: "United States",
+  photoPath: null,
+  photoAlt: null,
+  sortOrder: 0,
+  ...over,
+});
+const groups = (over: Partial<CommitteeGroups> = {}): CommitteeGroups => ({
+  general_chair: [],
+  tpc_chair: [],
+  organizing: [],
+  advisory: [],
+  ...over,
+});
+const headings = () => screen.queryAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+
+describe("CommitteeGrid", () => {
+  it("renders only the headings of groups that have members", () => {
+    render(<CommitteeGrid groups={groups({ advisory: [member()] })} />);
+    expect(headings()).toEqual(["International Advisory Board"]);
+    expect(screen.queryByText(/coming soon/i)).toBeNull();
+  });
+
+  it("orders the sections", () => {
+    render(
+      <CommitteeGrid
+        groups={groups({
+          advisory: [member({ id: 4 })],
+          organizing: [member({ id: 3 })],
+          tpc_chair: [member({ id: 2 })],
+          general_chair: [member({ id: 1 })],
+        })}
+      />,
+    );
+    expect(headings()).toEqual([
+      "General Chair",
+      "Technical Program Chairs",
+      "Organizing Committee",
+      "International Advisory Board",
+    ]);
+  });
+
+  it("says announcements are coming when there is nobody", () => {
+    render(<CommitteeGrid groups={groups()} />);
+    expect(screen.getByText("Committee announcements coming soon.")).toBeInTheDocument();
+    expect(headings()).toEqual([]);
+  });
+
+  it("shows the details, with decorative initials when there is no photo", () => {
+    render(<CommitteeGrid groups={groups({ advisory: [member()] })} />);
+    expect(screen.getByRole("heading", { level: 3, name: "Dr. Grace Brewster Hopper" })).toBeInTheDocument();
+    for (const text of ["Rear Admiral", "US Navy", "United States"]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+    expect(screen.getByText("GH")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("shows the photo with its alt text", () => {
+    render(
+      <CommitteeGrid
+        groups={groups({ advisory: [member({ photoPath: "/uploads/committee/a.png", photoAlt: "Grace in uniform" })] })}
+      />,
+    );
+    expect(screen.getByRole("img", { name: "Grace in uniform" })).toHaveAttribute("src", "/uploads/committee/a.png");
+    expect(screen.queryByText("GH")).toBeNull();
+  });
+});
