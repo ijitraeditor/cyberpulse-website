@@ -40,14 +40,13 @@ export function Header({ transparentOnTop: transparentProp = false }: { transpar
           solid ? "bg-navy shadow-md" : "bg-transparent"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Logo />
-            <span className="hidden border-l border-navy-700 pl-3 text-[11px] font-medium leading-tight text-[#CADFED] sm:block">
-              Organized by Futuregen Research Foundation
-            </span>
-          </div>
-          <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex">
+        {/* Below sm the organizer line wraps onto its own row under the logo and buttons. */}
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-2 sm:flex-nowrap sm:gap-x-3 sm:px-6">
+          <Logo />
+          <span className="order-last w-full text-[11px] font-medium leading-tight text-[#CADFED] sm:order-none sm:w-auto sm:border-l sm:border-navy-700 sm:pl-3">
+            Organized by Futuregen Research Foundation
+          </span>
+          <nav aria-label="Primary" className="ml-auto hidden items-center gap-5 lg:flex">
             {NAV_ITEMS.map((item) =>
               isGroup(item) ? (
                 <div
@@ -90,10 +89,10 @@ export function Header({ transparentOnTop: transparentProp = false }: { transpar
               ),
             )}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 min-[360px]:gap-2">
             <Link
               href={CTA.href}
-              className="inline-flex min-h-11 items-center rounded-full bg-gold px-4 text-sm font-bold text-navy-deep hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center rounded-full bg-gold px-3 text-sm min-[360px]:px-4 font-bold text-navy-deep hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {CTA.label}
             </Link>

@@ -1,9 +1,20 @@
+import type { ImportantDate } from "@/db/schema";
+import { formatEventDate, nyWallToUtc } from "@/lib/time";
 import { h2, link, p, ul } from "./styles";
 
 const MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=Messiah+University%2C+Mechanicsburg%2C+PA";
 
-export function VenueContent() {
+/** "May 15, 2027" from the admin-editable visa date, or null without one. */
+function visaDeadline(dates: ImportantDate[]): string | null {
+  const day = dates.find((d) => d.label.toLowerCase().startsWith("visa letter"))?.date;
+  // Noon New York time, so the calendar day cannot shift.
+  const at = day ? nyWallToUtc(`${day}T12:00`) : null;
+  return at && formatEventDate(at);
+}
+
+export function VenueContent({ dates = [] }: { dates?: ImportantDate[] }) {
+  const deadline = visaDeadline(dates);
   return (
     <>
       <h2 className={h2}>Messiah University</h2>
@@ -47,8 +58,8 @@ export function VenueContent() {
       <h2 className={h2}>Visa invitation letters</h2>
       {/* ORGANIZER: review */}
       <p className={p}>
-        Visa invitation letter requests open with registration in April 2027 and are due May 15,
-        2027.
+        Visa invitation letter requests open with registration in April 2027
+        {deadline ? ` and are due ${deadline}` : ""}.
       </p>
       <p className={p}>
         Visa processing can take a long time. Authors who are unsure a visa will arrive in time

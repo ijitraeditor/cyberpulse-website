@@ -45,7 +45,9 @@ describe("Header", () => {
 
   it("names the organizer", () => {
     render(<Header />);
-    expect(screen.getByText(/Organized by Futuregen Research Foundation/)).toBeInTheDocument();
+    const line = screen.getByText(/Organized by Futuregen Research Foundation/);
+    // Shown at every width, so nothing may hide it on small screens.
+    expect(line.className.split(" ")).not.toContain("hidden");
   });
 
   it("has a skip link to #main", () => {

@@ -120,7 +120,7 @@ describe("SubmissionContent", () => {
 
 describe("VenueContent", () => {
   it("covers travel and visa information", () => {
-    const { container } = render(<VenueContent />);
+    const { container } = render(<VenueContent dates={[date(1, "Visa letter requests", "2027-05-15")]} />);
     for (const phrase of [/MDT/, /PHL/, /BWI/, /Amtrak/, /Parking/, /April 2027/, /May 15, 2027/, /presenting remotely/]) {
       expect(container.textContent).toMatch(phrase);
     }
@@ -129,5 +129,18 @@ describe("VenueContent", () => {
       expect.stringContaining("google.com/maps"),
     );
     expect(container.querySelector("iframe")).toBeNull();
+  });
+
+  it("takes the visa deadline from the important dates", () => {
+    const { container } = render(<VenueContent dates={[date(1, "Visa letter requests (extended)", "2027-06-01")]} />);
+    expect(container.textContent).toMatch(/are due June 1, 2027\./);
+    expect(container.textContent).not.toMatch(/May 15/);
+  });
+
+  it("leaves the deadline out when there is no visa date", () => {
+    const { container } = render(<VenueContent dates={[date(1, "Paper submission", "2027-03-15")]} />);
+    expect(container.textContent).toMatch(/requests open with registration in April 2027\./);
+    expect(container.textContent).not.toMatch(/are due|March|undefined|NaN/);
+    expect(container.textContent).toMatch(/presenting remotely/);
   });
 });
