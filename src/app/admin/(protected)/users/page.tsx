@@ -1,0 +1,60 @@
+import { Suspense } from "react";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
+import { DataTable } from "@/components/admin/DataTable";
+import { listUsers } from "@/db/queries/users";
+import { requireRole } from "@/lib/auth-guard";
+import { deleteUser } from "./actions";
+import { ResetPassword } from "./ResetPassword";
+import { RoleButton } from "./RoleButton";
+import { UserForm } from "./UserForm";
+
+export const metadata = { title: "Users · CyberPulse admin" };
+
+async function Users() {
+  const me = await requireRole("admin");
+  const users = await listUsers();
+  const isMe = (id: number) => String(id) === me.id;
+  return (
+    <>
+      <h1 className="font-heading text-2xl font-semibold text-navy">Users</h1>
+      <div className="mt-4 rounded-xl border bg-white p-4">
+        <DataTable
+          caption="Admin users, by name"
+          rows={users}
+          rowKey={(u) => u.id}
+          columns={[
+            { header: "Name", cell: (u) => (isMe(u.id) ? `${u.name} (you)` : u.name), className: "whitespace-normal" },
+            { header: "Email", cell: (u) => u.email, className: "whitespace-normal break-all" },
+            { header: "Role", cell: (u) => u.role },
+          ]}
+          actions={(u) => (
+            <>
+              <ResetPassword id={u.id} name={u.name} />
+              {/* You can't demote or delete yourself, so those are not offered. */}
+              {!isMe(u.id) && (
+                <>
+                  <RoleButton id={u.id} name={u.name} role={u.role} />
+                  <ConfirmDelete itemName={u.name} action={deleteUser.bind(null, u.id)} />
+                </>
+              )}
+            </>
+          )}
+        />
+      </div>
+      <section aria-labelledby="add-user" className="mt-8 max-w-xl">
+        <h2 id="add-user" className="mb-4 font-heading text-lg font-semibold text-navy">
+          Add a user
+        </h2>
+        <UserForm />
+      </section>
+    </>
+  );
+}
+
+export default function UsersPage() {
+  return (
+    <Suspense fallback={null}>
+      <Users />
+    </Suspense>
+  );
+}

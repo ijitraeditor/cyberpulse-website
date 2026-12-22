@@ -114,3 +114,23 @@ export const contactSchema = z.object({
       .max(5000, "Use 5000 characters or fewer"),
   ),
 });
+
+export const userRoleSchema = z.enum(["admin", "editor"], { error: "Choose a role" });
+
+// Not trimmed: spaces are part of a password. bcrypt ignores anything past 72 bytes.
+export const passwordSchema = z
+  .string()
+  .min(12, "Password must be at least 12 characters")
+  .refine((p) => new TextEncoder().encode(p).length <= 72, "Password is too long; use 72 characters or fewer");
+
+export const newUserSchema = z.object({
+  name: requiredText("Name", 120),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(255, "Use 255 characters or fewer")
+    .email("Enter a valid email address"),
+  role: userRoleSchema,
+  password: passwordSchema,
+});

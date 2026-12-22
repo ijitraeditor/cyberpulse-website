@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { committeeMembers, type CommitteeMember } from "@/db/schema";
@@ -25,4 +25,12 @@ export async function listCommitteeByGroup(): Promise<CommitteeGroups> {
   // Seeding does not expire the tag, so keep an empty result short-lived.
   if (Object.values(groups).every((g) => g.length === 0)) cacheLife("minutes");
   return groups;
+}
+
+export async function countCommitteeMembers(): Promise<number> {
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(committeeMembers)
+    .where(eq(committeeMembers.edition, activeEdition()));
+  return total;
 }

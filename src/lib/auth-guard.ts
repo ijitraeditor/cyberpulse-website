@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { findUserById } from "@/db/queries/users";
 
 export type Role = "admin" | "editor";
 
@@ -17,16 +18,23 @@ export class AuthGuardError extends Error {
   }
 }
 
+/**
+ * The signed-in user as stored now, or null. The session token only says who
+ * they are: name, email and role are re-read, so demoting or deleting a user
+ * takes effect on their next request.
+ */
+export async function getCurrentUser(): Promise<SessionUser | null> {
+  const session = await auth();
+  const id = Number(session?.user?.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const row = await findUserById(id);
+  return row && { id: String(row.id), name: row.name, email: row.email, role: row.role };
+}
+
 /** Every admin server action must call this first. */
 export async function requireRole(...roles: Role[]): Promise<SessionUser> {
-  const session = await auth();
-  const u = session?.user;
-  if (!u) throw new AuthGuardError("UNAUTHENTICATED");
-  if (!roles.includes(u.role)) throw new AuthGuardError("FORBIDDEN");
-  return {
-    id: u.id,
-    name: u.name ?? "",
-    email: u.email ?? "",
-    role: u.role,
-  };
+  const user = await getCurrentUser();
+  if (!user) throw new AuthGuardError("UNAUTHENTICATED");
+  if (!roles.includes(user.role)) throw new AuthGuardError("FORBIDDEN");
+  return user;
 }

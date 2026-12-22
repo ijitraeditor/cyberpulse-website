@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { sponsors, sponsorTiers, type Sponsor, type SponsorTier } from "@/db/schema";
@@ -41,4 +41,12 @@ export async function listSponsorTiers(): Promise<SponsorTier[]> {
   // Seeding does not expire the tag, so keep an empty result short-lived.
   if (rows.length === 0) cacheLife("minutes");
   return rows;
+}
+
+export async function countSponsors(): Promise<number> {
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(sponsors)
+    .where(eq(sponsors.edition, activeEdition()));
+  return total;
 }

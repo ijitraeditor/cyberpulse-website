@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { getCurrentUser } from "@/lib/auth-guard";
 
 /** Defense in depth: re-checks the session even if the proxy is bypassed. */
 export async function ProtectedShell({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  if (!session?.user) redirect("/admin/login");
+  const user = await getCurrentUser();
+  if (!user) redirect("/admin/login");
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
       <a
@@ -14,7 +14,7 @@ export async function ProtectedShell({ children }: { children: React.ReactNode }
       >
         Skip to content
       </a>
-      <AdminNav role={session.user.role} name={session.user.name ?? ""} />
+      <AdminNav role={user.role} name={user.name} />
       <main id="main" tabIndex={-1} className="flex-1 p-6">
         {children}
       </main>

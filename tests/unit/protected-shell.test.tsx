@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const authMock = vi.fn();
 vi.mock("@/auth", () => ({ auth: () => authMock(), signOut: vi.fn() }));
+const findUserById = vi.fn();
+vi.mock("@/db/queries/users", () => ({ findUserById: (id: number) => findUserById(id) }));
 const redirectMock = vi.fn((url: string) => {
   throw new Error(`REDIRECT:${url}`);
 });
@@ -19,6 +21,7 @@ describe("ProtectedShell", () => {
   beforeEach(() => {
     authMock.mockReset();
     redirectMock.mockClear();
+    findUserById.mockReset().mockResolvedValue({ id: 1, name: "Ed", email: "e@x.org", role: "editor" });
   });
 
   it("redirects to /admin/login without a session", async () => {
@@ -33,5 +36,18 @@ describe("ProtectedShell", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main");
     expect(screen.getByText("hello")).toBeInTheDocument();
     expect(screen.queryByText("Settings")).toBeNull();
+  });
+
+  it("shows the stored role, not the one in the token", async () => {
+    authMock.mockResolvedValue({ user: { id: "1", name: "Ed", email: "e@x.org", role: "admin" } });
+    render(await ProtectedShell({ children: "x" }));
+    expect(screen.getByText("Ed (editor)")).toBeInTheDocument();
+    expect(screen.queryByText("Settings")).toBeNull();
+  });
+
+  it("redirects when the signed-in user has been deleted", async () => {
+    authMock.mockResolvedValue({ user: { id: "1", name: "Ed", email: "e@x.org", role: "admin" } });
+    findUserById.mockResolvedValue(null);
+    await expect(ProtectedShell({ children: "x" })).rejects.toThrow("REDIRECT:/admin/login");
   });
 });
