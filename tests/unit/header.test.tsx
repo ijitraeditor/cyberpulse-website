@@ -77,6 +77,11 @@ describe("Footer", () => {
     expect(container.textContent).toMatch(/Futuregen Research Foundation/);
   });
 
+  it("shows the venue line it is given", () => {
+    render(<Footer locationLine="Some Hall · Harrisburg, PA" />);
+    expect(screen.getByText("Venue: Some Hall · Harrisburg, PA")).toBeInTheDocument();
+  });
+
   it("shows the contact email only when provided", () => {
     const { rerender } = render(<Footer />);
     expect(screen.queryByRole("link", { name: "hello@example.org" })).toBeNull();

@@ -6,7 +6,10 @@ import { SponsorTiers } from "@/components/site/SponsorTiers";
 import { getSettings } from "@/db/queries/settings";
 import { listSponsors, listSponsorTiers } from "@/db/queries/sponsors";
 
-export const metadata: Metadata = { title: "Contact · CyberPulse 2027" };
+export const metadata: Metadata = {
+  title: "Contact · CyberPulse 2027",
+  description: "Contact the CyberPulse 2027 organizing team and see sponsorship tiers.",
+};
 
 const headingClass = "font-heading text-2xl font-semibold text-navy";
 

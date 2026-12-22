@@ -41,6 +41,14 @@ describe("Hero", () => {
     expect(screen.getByRole("link", { name: /Register Now/ })).toHaveAttribute("href", "/registration");
   });
 
+  it("takes the venue line from settings", () => {
+    mockMatchMedia(false);
+    render(<Hero settings={{ ...base, locationLine: "Some Hall · Harrisburg, PA" }} />);
+    expect(
+      screen.getByText("// July 2027 · Dates TBA · Some Hall · Harrisburg, PA · Hybrid"),
+    ).toBeInTheDocument();
+  });
+
   it("renders four labelled countdown units when dates are set", () => {
     mockMatchMedia(false);
     render(

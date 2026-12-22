@@ -3,7 +3,10 @@ import { Suspense } from "react";
 import { CommitteeGrid } from "@/components/site/CommitteeGrid";
 import { listCommitteeByGroup } from "@/db/queries/committee";
 
-export const metadata: Metadata = { title: "Committees · CyberPulse 2027" };
+export const metadata: Metadata = {
+  title: "Committees · CyberPulse 2027",
+  description: "The chairs, organizing committee and international advisory board of CyberPulse 2027.",
+};
 
 async function Committee() {
   return <CommitteeGrid groups={await listCommitteeByGroup()} />;

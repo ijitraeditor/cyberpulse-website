@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { NAV_ITEMS, flattenNav } from "@/lib/nav";
 
-export function Footer({ contactEmail }: { contactEmail?: string }) {
+export function Footer({
+  contactEmail,
+  locationLine = "Messiah University · Mechanicsburg, PA",
+}: {
+  contactEmail?: string;
+  locationLine?: string;
+}) {
   const links = flattenNav(NAV_ITEMS);
   const linkClass =
     "inline-flex min-h-11 items-center rounded text-[#CADFED] underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-sky md:min-h-0";
@@ -11,7 +17,7 @@ export function Footer({ contactEmail }: { contactEmail?: string }) {
         <div>
           <p className="font-heading text-lg font-bold text-white">CyberPulse 2027</p>
           <p className="mt-2">Organized by Futuregen Research Foundation (India)</p>
-          <p className="mt-1">Venue: Messiah University, Mechanicsburg, PA</p>
+          <p className="mt-1">Venue: {locationLine}</p>
         </div>
         <nav aria-label="Footer">
           <p className="font-mono text-xs uppercase tracking-widest text-sky">Quick links</p>

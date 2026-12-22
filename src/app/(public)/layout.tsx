@@ -4,8 +4,8 @@ import { Header } from "@/components/site/Header";
 import { getSettings } from "@/db/queries/settings";
 
 async function SiteFooter() {
-  const { contactEmail } = await getSettings();
-  return <Footer contactEmail={contactEmail || undefined} />;
+  const { contactEmail, locationLine } = await getSettings();
+  return <Footer contactEmail={contactEmail || undefined} locationLine={locationLine} />;
 }
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {

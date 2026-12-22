@@ -14,7 +14,7 @@ export function Hero({ settings }: { settings: Settings }) {
       <div className="relative z-[2] mx-auto max-w-6xl">
         <div className="max-w-2xl">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-sky">
-            {`// ${range} · Messiah University · Mechanicsburg, PA · Hybrid`}
+            {`// ${range} · ${settings.locationLine} · Hybrid`}
           </p>
           <h1
             id="hero-title"

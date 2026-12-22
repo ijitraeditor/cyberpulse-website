@@ -56,6 +56,10 @@ needed after editing. Variables (see `.env.example`):
 
 Do not commit a `.env` file; the server uses real environment variables.
 
+`SITE_NOINDEX` and `SITE_URL` are read by `npm run build` (`robots.txt` and `sitemap.xml`
+are prerendered), so set them before building and rebuild after changing either one.
+Check `https://<host>/robots.txt` after each deploy.
+
 ## 5. UPLOAD_DIR must be outside the deploy folder
 
 Redeploys replace the app folder, so anything inside it is lost. Create a directory

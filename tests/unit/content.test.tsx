@@ -1,0 +1,133 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+import { CfpBand } from "@/components/site/CfpBand";
+import { ComingSoon } from "@/components/site/ComingSoon";
+import { Pillars } from "@/components/site/Pillars";
+import { CfpContent } from "@/content/cfp";
+import { SubmissionContent } from "@/content/submission";
+import { VenueContent } from "@/content/venue";
+import type { ImportantDate } from "@/db/schema";
+
+const date = (id: number, label: string, day: string): ImportantDate => ({
+  id,
+  edition: 2027,
+  label,
+  date: day,
+  extended: false,
+  sortOrder: id,
+});
+
+const IEEE_TEMPLATES = "https://www.ieee.org/conferences/publishing/templates.html";
+
+describe("Pillars", () => {
+  it("shows the three pillars in order", () => {
+    render(<Pillars />);
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "Cybersecurity",
+      "Applied & Trustworthy AI",
+      "Cyber-Physical Systems",
+    ]);
+  });
+});
+
+describe("CfpBand", () => {
+  it("shows the paper submission deadline", () => {
+    render(<CfpBand dates={[date(1, "Acceptance", "2027-04-30"), date(2, "Paper submission", "2027-03-15")]} />);
+    expect(screen.getByRole("heading", { name: "Call for Papers is open" })).toBeInTheDocument();
+    expect(screen.getByText("Mar 15, 2027")).toBeInTheDocument();
+  });
+
+  it("falls back when there is no submission date", () => {
+    const { container } = render(<CfpBand dates={[]} />);
+    expect(screen.getByText(/Submission deadline to be announced/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/NaN|undefined/);
+  });
+});
+
+describe("ComingSoon", () => {
+  it("has one h1, the opening date and a CFP link", () => {
+    render(<ComingSoon title="Registration" opens="April 2027" />);
+    expect(screen.getByRole("heading", { level: 1, name: "Registration" })).toBeInTheDocument();
+    expect(screen.getByText(/Opening April 2027/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read the Call for Papers" })).toHaveAttribute(
+      "href",
+      "/call-for-papers",
+    );
+  });
+});
+
+describe("CfpContent", () => {
+  const props = {
+    ieeeStatusText: "IEEE technical co-sponsorship requested",
+    dates: [date(1, "Paper submission", "2027-03-15")],
+  };
+
+  it("lists the four tracks, IEEE status, CPE wording, dates and links", () => {
+    const { container } = render(<CfpContent {...props} />);
+    for (const name of [
+      "Applied & Trustworthy AI",
+      "Cloud & Network Security",
+      "Cyber-Physical Systems & IoT",
+      "Industry & Practice",
+    ]) {
+      expect(screen.getByRole("heading", { level: 3, name })).toBeInTheDocument();
+    }
+    expect(container.textContent).toContain("IEEE technical co-sponsorship requested");
+    expect(container.textContent).toContain("eligible for self-reported CPE credits (e.g., ISC2)");
+    expect(screen.getByText("Mar 15, 2027")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Submit Paper" })).toHaveAttribute("href", "/submission");
+    for (const name of [/IEEE Word template/, /IEEE LaTeX template/]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", IEEE_TEMPLATES);
+    }
+  });
+});
+
+describe("SubmissionContent", () => {
+  it("shows a disabled button while the submission system is not open", () => {
+    render(<SubmissionContent submissionUrl={null} />);
+    expect(screen.getByRole("button", { name: "Submission system opens soon" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: /Go to submission system/ })).toBeNull();
+  });
+
+  it("links to the submission system when a URL is set", () => {
+    render(<SubmissionContent submissionUrl="https://submit.example.org/x" />);
+    expect(screen.getByRole("link", { name: /Go to submission system/ })).toHaveAttribute(
+      "href",
+      "https://submit.example.org/x",
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("covers anonymization of industry case studies", () => {
+    const { container } = render(<SubmissionContent submissionUrl={null} />);
+    for (const phrase of [/company names/i, /customer identifiers/i, /hostnames/i, /internal tool names/i, /employer clearance/i]) {
+      expect(container.textContent).toMatch(phrase);
+    }
+    const steps = screen.getByRole("list", { name: "Submission steps" });
+    expect(steps.tagName).toBe("OL");
+    expect(within(steps).getAllByRole("listitem").length).toBeGreaterThan(2);
+  });
+});
+
+describe("VenueContent", () => {
+  it("covers travel and visa information", () => {
+    const { container } = render(<VenueContent />);
+    for (const phrase of [/MDT/, /PHL/, /BWI/, /Amtrak/, /Parking/, /April 2027/, /May 15, 2027/, /presenting remotely/]) {
+      expect(container.textContent).toMatch(phrase);
+    }
+    expect(screen.getByRole("link", { name: /Open in Google Maps/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("google.com/maps"),
+    );
+    expect(container.querySelector("iframe")).toBeNull();
+  });
+});
