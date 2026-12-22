@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { startTransition, useActionState, useEffect } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,7 +58,18 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
   }, [state]);
 
   return (
-    <form action={action} className="max-w-xl space-y-5" noValidate>
+    <form
+      action={action}
+      // React 19 resets uncontrolled fields after a form action, even a failed one.
+      // Dispatching from onSubmit keeps the input; `action` still covers pre-hydration submits.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => action(formData));
+      }}
+      className="max-w-xl space-y-5"
+      noValidate
+    >
       <Field name="conferenceStartsAt" label="Conference start (New York time)" type="datetime-local"
         defaultValue={defaults.conferenceStartsAt} errors={errors.conferenceStartsAt}
         hint="Leave blank to show dates as TBA." />

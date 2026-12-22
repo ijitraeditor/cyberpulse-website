@@ -4,15 +4,16 @@ import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { resetDb } from "./helpers";
 
-const { requireRole, updateTag } = vi.hoisted(() => ({
+const { requireRole, updateTag, cacheLife } = vi.hoisted(() => ({
   requireRole: vi.fn(),
   updateTag: vi.fn(),
+  cacheLife: vi.fn(),
 }));
 vi.mock("@/lib/auth-guard", () => ({ requireRole }));
-vi.mock("next/cache", () => ({ updateTag, revalidateTag: vi.fn(), cacheTag: vi.fn() }));
+vi.mock("next/cache", () => ({ updateTag, revalidateTag: vi.fn(), cacheTag: vi.fn(), cacheLife }));
 
 import { updateSettings } from "@/app/admin/(protected)/settings/actions";
-import { getSettings } from "@/db/queries/settings";
+import { getSettings, getSettingsStrict } from "@/db/queries/settings";
 
 const valid = {
   conferenceStartsAt: "2027-07-14T13:00:00.000Z",
@@ -89,5 +90,29 @@ describe("updateSettings", () => {
     await expect(updateSettings(valid)).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect((await row()).locationLine).toBe("Old place");
     expect(updateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("settings row missing", () => {
+  beforeEach(async () => {
+    await resetDb();
+    cacheLife.mockReset();
+  });
+
+  it("returns short-lived public defaults instead of throwing", async () => {
+    expect(await getSettings()).toMatchObject({
+      edition: 2027,
+      conferenceStartsAt: null,
+      conferenceEndsAt: null,
+      submissionUrl: null,
+      contactEmail: "",
+      locationLine: "Messiah University · Mechanicsburg, PA",
+      ieeeStatusText: "IEEE technical co-sponsorship requested",
+    });
+    expect(cacheLife).toHaveBeenCalledWith("minutes");
+  });
+
+  it("still fails the strict read used by admin", async () => {
+    await expect(getSettingsStrict()).rejects.toThrow(/db:seed/);
   });
 });

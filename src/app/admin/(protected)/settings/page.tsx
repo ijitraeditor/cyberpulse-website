@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { getSettings } from "@/db/queries/settings";
+import { getSettingsStrict } from "@/db/queries/settings";
 import { requireRole } from "@/lib/auth-guard";
 import { utcToNyWall } from "@/lib/time";
 import { SettingsForm } from "./SettingsForm";
 
 async function SettingsEditor() {
   await requireRole("admin");
-  const s = await getSettings();
+  const s = await getSettingsStrict();
   return (
     <>
       <h1 className="font-heading text-2xl font-semibold text-navy">Settings</h1>
