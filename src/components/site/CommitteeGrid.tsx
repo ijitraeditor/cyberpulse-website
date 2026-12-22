@@ -15,7 +15,7 @@ export function CommitteeGrid({ groups }: { groups: CommitteeGroups }) {
   return (
     <>
       {filled.map((group) => (
-        <section key={group} aria-labelledby={`committee-${group}`} className="mt-10">
+        <section key={group} aria-labelledby={`committee-${group}`} className="mt-10 first:mt-0">
           <h2 id={`committee-${group}`} className="font-heading text-2xl font-semibold text-navy">
             {COMMITTEE_HEADINGS[group]}
           </h2>

@@ -48,6 +48,7 @@ export function Hero({
       />
       <div aria-hidden="true" className="bg-dot-grid absolute inset-0 -z-10" />
 
+      <PulseLine />
       <div className="relative z-[2] mx-auto max-w-5xl text-center">
         <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-sky sm:text-xs">
           International Conference · Inaugural Edition · Hybrid
@@ -75,7 +76,6 @@ export function Hero({
             Registration opens April 2027
           </Link>
         </div>
-        <PulseLine />
         <dl className="mx-auto mt-6 grid max-w-4xl grid-cols-2 border-t border-white/20 text-left sm:text-center lg:grid-cols-4">
           {facts.map((f) => (
             <div key={f.label} className="border-b border-white/10 px-3 py-4 lg:border-b-0 lg:border-r lg:last:border-r-0">

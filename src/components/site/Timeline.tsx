@@ -23,8 +23,8 @@ const DOT: Record<TimelineStatus, string> = {
 export function Timeline({ items, conference }: { items: TimelineEntry[]; conference?: string }) {
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="dates-title" className="bg-paper px-4 py-20 text-ink sm:px-6">
-      <div className="mx-auto max-w-6xl">
+    <section aria-labelledby="dates-title" className="bg-paper py-20 text-ink">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionTitle index={3} id="dates-title" title="Important dates" />
         <ol className="flex flex-col md:flex-row">
           {items.map((d) => {
