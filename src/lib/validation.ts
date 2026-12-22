@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COMMITTEE_GROUPS } from "@/lib/committee";
+import { SPONSOR_TIERS } from "@/lib/sponsors";
 
 const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 
@@ -53,4 +54,63 @@ export const committeeMemberSchema = z.object({
   country: requiredText("Country", 120),
   // Required only with a photo; the action checks that.
   photoAlt: z.string().trim().max(255, "Use 255 characters or fewer"),
+});
+
+/** Field name -> messages, the shape admin and public forms display. */
+export function fieldErrors(error: z.ZodError): Record<string, string[]> {
+  const errors: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    (errors[String(issue.path[0] ?? "form")] ??= []).push(issue.message);
+  }
+  return errors;
+}
+
+export const sponsorTierNameSchema = z.enum(SPONSOR_TIERS, { error: "Choose a tier" });
+
+export const sponsorSchema = z.object({
+  tier: sponsorTierNameSchema,
+  name: requiredText("Name", 160),
+  url: z.preprocess(
+    blankToNull,
+    z
+      .url({ protocol: /^https?$/, error: "Must be a valid http:// or https:// URL" })
+      .max(500, "Use 500 characters or fewer")
+      .nullable(),
+  ),
+  // Blank means "after the others in this tier".
+  sortOrder: z.preprocess(
+    blankToNull,
+    z.coerce
+      .number<string>()
+      .int("Enter a whole number")
+      .min(0, "Enter 0 or more")
+      .max(9999, "Enter 9999 or less")
+      .nullable(),
+  ),
+  // Required with a logo; the action checks that.
+  logoAlt: z.string().trim().max(255, "Use 255 characters or fewer"),
+});
+
+// Textareas submit CRLF line breaks; count and store them as one character.
+const lineBreaks = (v: unknown) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n") : v);
+// Single-line values end up in email headers.
+const oneLine = (v: unknown) => (typeof v === "string" ? v.replace(/[\r\n]+/g, " ") : v);
+
+export const sponsorTierSchema = z.object({
+  benefits: z.preprocess(lineBreaks, requiredText("Benefits", 2000)),
+  priceText: z.preprocess(blankToNull, z.string().trim().max(120, "Use 120 characters or fewer").nullable()),
+});
+
+export const contactSchema = z.object({
+  name: z.preprocess(oneLine, requiredText("Name", 120)),
+  email: z.string().trim().max(255, "Use 255 characters or fewer").email("Enter a valid email address"),
+  subject: z.preprocess(oneLine, requiredText("Subject", 200)),
+  message: z.preprocess(
+    lineBreaks,
+    z
+      .string()
+      .trim()
+      .min(10, "Message must be at least 10 characters")
+      .max(5000, "Use 5000 characters or fewer"),
+  ),
 });

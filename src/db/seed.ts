@@ -2,7 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { fileURLToPath } from "node:url";
 import { db, pool } from "./index";
 import { hashPassword } from "../lib/passwords";
-import { importantDates, settings, users } from "./schema";
+import { importantDates, settings, sponsorTiers, users } from "./schema";
+import { DEFAULT_BENEFITS, SPONSOR_TIERS } from "../lib/sponsors";
 
 const EDITION = Number(process.env.ACTIVE_EDITION ?? 2027);
 
@@ -34,6 +35,17 @@ export async function seed(): Promise<void> {
       .limit(1);
     if (existing.length === 0) {
       await db.insert(importantDates).values({ edition: EDITION, ...d, sortOrder: i });
+    }
+  }
+
+  for (const name of SPONSOR_TIERS) {
+    const existing = await db
+      .select({ id: sponsorTiers.id })
+      .from(sponsorTiers)
+      .where(and(eq(sponsorTiers.edition, EDITION), eq(sponsorTiers.name, name)))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(sponsorTiers).values({ edition: EDITION, name, benefits: DEFAULT_BENEFITS });
     }
   }
 
