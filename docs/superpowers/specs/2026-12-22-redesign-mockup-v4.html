@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberPulse 2027 — redesign mockup v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#002856;--deep:#001A3A;--n7:#2E4B76;--blue:#1C8AC2;--sky:#75ADCF;--gold:#E5AE3A;--purple:#614495;--teal:#0B7367;--gray:#5B6770;--paper:#F4F6FB;--ink:#1A2437;--line:#E1E6F0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans",sans-serif;color:var(--ink);background:#fff;line-height:1.6}
+  h1,h2,h3,.hd{font-family:"Space Grotesk",sans-serif;letter-spacing:-.015em}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .note{background:#FFF7E3;border-bottom:1px solid var(--gold);font-size:13px;padding:8px 16px;text-align:center}
+  .divider{background:var(--ink);color:#fff;text-align:center;padding:26px 16px;font-family:"JetBrains Mono";font-size:13px;letter-spacing:.1em}
+  /* header */
+  header{background:var(--deep);color:#fff;border-bottom:1px solid rgba(117,173,207,.15)}
+  header .wrap{display:flex;align-items:center;gap:22px;height:72px;white-space:nowrap}
+  .logo{font-family:"Space Grotesk";font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px}
+  .logo i{width:9px;height:9px;border-radius:50%;background:var(--sky);box-shadow:0 0 10px var(--sky)}
+  .org{font-size:12px;opacity:.72;border-left:1px solid rgba(255,255,255,.25);padding-left:14px}
+  nav{margin-left:auto;display:flex;gap:24px;font-size:14px;font-weight:500}
+  nav a.on{color:var(--sky);box-shadow:inset 0 -2px 0 var(--sky);padding-bottom:4px}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap}
+  .btn-gold{background:var(--gold);color:var(--deep)}
+  .btn-line{border:1px solid rgba(255,255,255,.4);color:#fff}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-sm{height:38px;padding:0 16px;font-size:13px}
+  .kicker{font-family:"JetBrains Mono";font-size:12.5px;color:var(--sky);letter-spacing:.04em}
+  /* hero: split, signal line runs across */
+  .hero{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+  .hero .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:72px 0 96px;position:relative;z-index:2}
+  .hero h1{font-size:64px;line-height:1.04;font-weight:700;margin:18px 0 18px}
+  .hero h1 em{font-style:normal;color:var(--sky)}
+  .hero p.lead{font-size:18px;color:rgba(255,255,255,.82);max-width:520px}
+  .hero .ctas{display:flex;gap:12px;margin-top:30px}
+  .count{display:flex;gap:10px;margin-top:34px}
+  .count div{border:1px solid rgba(117,173,207,.35);border-radius:10px;padding:10px 0;width:74px;text-align:center;background:rgba(255,255,255,.03)}
+  .count b{font-family:"JetBrains Mono";font-size:24px;display:block;line-height:1.1}
+  .count small{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.14em;color:var(--sky)}
+  .count-l{font-family:"JetBrains Mono";font-size:11.5px;color:rgba(255,255,255,.6);margin-top:10px}
+  .frame{position:relative;height:460px}
+  .frame .ph{position:absolute;inset:0 0 0 40px;border-radius:24px 24px 24px 120px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+  .frame .ph img{width:100%;height:100%;object-fit:cover}
+  .frame .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(0,40,86,.1),rgba(0,26,58,.55))}
+  .float{position:absolute;left:0;bottom:36px;background:#fff;color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 20px 40px -14px rgba(0,0,0,.45);width:250px;z-index:3}
+  .float small{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.14em;color:var(--gray)}
+  .float b{display:block;font-family:"Space Grotesk";font-size:17px;color:var(--navy);margin-top:2px}
+  .float span{font-family:"JetBrains Mono";font-size:12.5px;color:var(--teal)}
+  .float i{position:absolute;right:16px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(229,174,58,.25)}
+  .signal{position:absolute;left:0;right:0;bottom:120px;height:120px;z-index:1;opacity:.55}
+  .hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--teal))}
+  /* sections */
+  section{padding:96px 0}
+  .t{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
+  .t .mono{font-size:12px;color:var(--blue)}
+  h2.big{font-size:40px;line-height:1.1;color:var(--navy);font-weight:700}
+  .sub{color:var(--gray);max-width:620px;font-size:16px}
+  /* pillars: one row with colored top bars */
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .pillars div{padding:30px 30px 34px;border-right:1px solid var(--line);position:relative}
+  .pillars div:last-child{border:0}
+  .pillars div:before{content:"";position:absolute;left:0;right:0;top:0;height:4px}
+  .pillars h3{font-size:21px;color:var(--navy);margin:8px 0 8px}
+  .pillars p{color:var(--gray);font-size:14.5px}
+  .pillars svg{width:30px;height:30px}
+  /* explore bento */
+  .bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:210px;gap:18px;margin-top:44px}
+  .tile{position:relative;border-radius:18px;overflow:hidden;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:var(--navy)}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .tile:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,26,58,.15),rgba(0,26,58,.88));z-index:1}
+  .tile > *{position:relative;z-index:2}
+  .tile small{font-family:"JetBrains Mono";font-size:11.5px;color:var(--sky)}
+  .tile h3{font-size:24px;margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+  .tile h3:after{content:"→";font-size:22px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
+  .tile p{font-size:13.5px;color:rgba(255,255,255,.78);margin-top:4px;max-width:420px}
+  .tile.plain:before{display:none}
+  .w3{grid-column:span 3}.w2{grid-column:span 2}.h2r{grid-row:span 2}
+  /* dates */
+  .dates{background:var(--paper)}
+  .rail{display:grid;grid-template-columns:repeat(6,1fr);margin-top:44px;position:relative}
+  .rail:before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:linear-gradient(90deg,var(--gold),var(--sky) 20%,var(--sky))}
+  .rail div{position:relative;padding-top:30px;padding-right:12px}
+  .rail div:before{content:"";position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--sky)}
+  .rail div.next:before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 6px rgba(229,174,58,.22)}
+  .rail small{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gray)}
+  .rail b{display:block;font-family:"Space Grotesk";color:var(--navy);font-size:16px;line-height:1.3;margin-top:2px}
+  .rail em{display:inline-block;margin-top:6px;font-style:normal;font-family:"JetBrains Mono";font-size:10.5px;font-weight:600;letter-spacing:.1em;color:#7A5300;background:#FCEFD0;border-radius:4px;padding:1px 6px}
+  /* cfp band */
+  .band{background:var(--navy);color:#fff;padding:0}
+  .band .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:40px;align-items:center;padding:44px 32px}
+  .band h2{font-size:30px}
+  .band .mono{font-size:13px;color:var(--sky)}
+  .band svg{width:100%;height:40px;opacity:.6}
+  /* sponsors */
+  .logos{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px}
+  .logos div{border:1px dashed #C9D3E3;border-radius:12px;height:86px;width:220px;display:grid;place-items:center;color:var(--gray);font-size:12.5px;font-family:"JetBrains Mono";background:var(--paper)}
+  footer{background:var(--deep);color:rgba(255,255,255,.75);padding:60px 0 26px;font-size:14px}
+  footer .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+  footer h4{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.2em;color:var(--sky);margin-bottom:14px;font-weight:600}
+  footer li{list-style:none;margin:7px 0}
+  footer .bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:44px;padding-top:20px;display:flex;justify-content:space-between;font-size:12px}
+  /* inner page */
+  .banner{position:relative;color:#fff;background:var(--deep);overflow:hidden}
+  .banner img{position:absolute;right:0;top:0;height:100%;width:55%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%);opacity:.55}
+  .banner .wrap{position:relative;padding:54px 32px 60px}
+  .crumb{font-family:"JetBrains Mono";font-size:12px;color:rgba(255,255,255,.6)}
+  .crumb b{color:var(--sky);font-weight:400}
+  .banner h1{font-size:52px;margin:14px 0 10px}
+  .banner p{max-width:560px;color:rgba(255,255,255,.8);font-size:17px}
+  .banner .chips{display:flex;gap:10px;margin-top:22px}
+  .banner .chips span{font-family:"JetBrains Mono";font-size:12px;border:1px solid rgba(117,173,207,.4);border-radius:999px;padding:5px 12px;color:#DCEAF4}
+  .banner:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--teal))}
+  .page{display:grid;grid-template-columns:230px 1fr;gap:56px;padding:64px 0 90px}
+  .toc{position:sticky;top:24px;align-self:start;border-left:2px solid var(--line);padding-left:18px;font-size:14px}
+  .toc small{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.16em;color:var(--gray)}
+  .toc a{display:block;margin:10px 0;color:var(--gray)}
+  .toc a.on{color:var(--navy);font-weight:600;margin-left:-20px;padding-left:18px;border-left:2px solid var(--blue)}
+  .page h2{font-size:28px;color:var(--navy);margin:0 0 14px}
+  .page p{color:#3A4657;margin-bottom:14px}
+  .tracks{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0 46px}
+  .track{border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;border-top:4px solid}
+  .track h3{font-size:18px;color:var(--navy);margin-bottom:8px}
+  .track ul{padding-left:18px;color:var(--gray);font-size:14px}
+  .aside{background:var(--paper);border-radius:14px;padding:22px;display:flex;gap:18px;align-items:center;margin-top:10px}
+
+  .hero2{position:relative;min-height:720px;color:#fff;display:flex;align-items:center;overflow:hidden;background:var(--deep)}
+  .hero2 .bg{position:absolute;inset:0;background:url(https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=2000&q=70&auto=format) center/cover}
+  .hero2 .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,26,58,.80) 0%,rgba(0,40,86,.72) 45%,rgba(0,26,58,.96) 100%)}
+  .dots2{position:absolute;inset:0;background-image:radial-gradient(rgba(117,173,207,.16) 1px,transparent 1px);background-size:22px 22px}
+  .hero2 .inner{position:relative;text-align:center;width:100%;padding:70px 32px 60px}
+  .hero2:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--sky),var(--teal))}
+  .eyebrow{font-family:"JetBrains Mono";font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--sky)}
+  .hero2 h1{font-size:96px;line-height:1;font-weight:700;margin:22px 0 18px}
+  .hero2 h1 span{color:var(--sky)}
+  .hero2 .tag{font-size:20px;max-width:700px;margin:0 auto;color:rgba(255,255,255,.86)}
+  .hero2 .tag b{color:#fff}
+  .hero2 .ctas{display:flex;gap:14px;justify-content:center;margin:34px 0 0}
+  .pulse{width:280px;margin:30px auto 0;display:block}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);max-width:920px;margin:36px auto 0;border-top:1px solid rgba(255,255,255,.18)}
+  .facts div{padding:18px 10px;border-right:1px solid rgba(255,255,255,.14)}
+  .facts div:last-child{border:0}
+  .facts small{display:block;font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);margin-bottom:6px}
+  .facts strong{font-weight:500;font-size:15px}
+  .chip{display:inline-block;margin-top:6px;font-family:"JetBrains Mono";font-size:10px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:2px 8px;border-radius:4px}
+  .pillars{grid-template-columns:repeat(4,1fr)!important}
+</style>
+</head>
+<body>
+<div class="note"><b>Mockup v4:</b> the audience-photo hero is back, Cloud is the 4th pillar and is in the conference name. A short home page that links to separate pages, with a layout of its own. Further down is an example inner page (Call for Papers). Photos are free-licence placeholders.</div>
+
+<!-- ================= HOME ================= -->
+<header><div class="wrap">
+  <div class="logo"><i></i>CyberPulse 2027</div>
+  <div class="org">Organized by Futuregen Research Foundation</div>
+  <nav><a>About</a><a>Call for Papers</a><a>Program ▾</a><a>Committees</a><a>Venue</a><a>Contact</a></nav>
+  <a class="btn btn-gold btn-sm">Register</a>
+</div></header>
+
+<div class="hero2">
+  <div class="bg"></div><div class="tint"></div><div class="dots2"></div>
+  <div class="inner wrap">
+    <div class="eyebrow">International Conference · Inaugural Edition · Hybrid</div>
+    <h1>CyberPulse <span>2027</span></h1>
+    <p class="tag">International Conference on Cybersecurity, AI, Cloud, and Cyber-Physical Systems. <b>Where Intelligent Defense Meets Connected Systems.</b></p>
+    <div class="ctas"><a class="btn btn-gold">Submit a paper</a><a class="btn btn-line">Registration opens April 2027</a></div>
+    <svg class="pulse" viewBox="0 0 280 40" fill="none"><path d="M0 22h110l10-16 12 30 10-22 8 8h130" stroke="#75ADCF" stroke-width="2"/></svg>
+    <div class="facts">
+      <div><small>Venue</small><strong>Messiah University, PA</strong></div>
+      <div><small>Dates</small><strong>July 2027</strong><br><span class="chip">exact dates TBA</span></div>
+      <div><small>Paper submission</small><strong>March 15, 2027</strong><br><span class="chip">CFP open</span></div>
+      <div><small>Format</small><strong>In person + remote</strong></div>
+    </div>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <div class="t"><span class="mono">/01</span><h2 class="big">Four pillars, one conference</h2></div>
+  <p class="sub">CyberPulse covers how we secure intelligent, connected systems, from the model to the machine.</p>
+  <div class="pillars">
+    <div style="--c:#1C8AC2"><style>.pillars div:nth-child(1):before{background:#1C8AC2}.pillars div:nth-child(2):before{background:#614495}.pillars div:nth-child(3):before{background:#75ADCF}.pillars div:nth-child(4):before{background:#0B7367}</style>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1C8AC2" stroke-width="1.6"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><h3>Cybersecurity</h3><p>Defending networks, systems and data against evolving threats.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="#614495" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><h3>Applied &amp; Trustworthy AI</h3><p>AI that is useful in practice, and secure, robust and accountable.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="#2E4B76" stroke-width="1.6"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/></svg><h3>Cloud</h3><p>Securing cloud platforms, services and the networks that connect them.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="#0B7367" stroke-width="1.6"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V4M17 7V4M7 20v-3M17 20v-3"/></svg><h3>Cyber-Physical Systems</h3><p>Protecting the connected devices and control systems that act on the physical world.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+  <div class="t"><span class="mono">/02</span><h2 class="big">Explore CyberPulse</h2></div>
+  <p class="sub">Every topic has its own page.</p>
+  <div class="bento">
+    <a class="tile w3 h2r"><img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=70&auto=format" alt=""><small>// authors</small><h3>Call for Papers</h3><p>Four tracks, the IEEE template, and the March 15, 2027 deadline.</p></a>
+    <a class="tile w3"><img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1000&q=70&auto=format" alt=""><small>// people</small><h3>Committees</h3><p>The general, publication and TPC chairs, and the program committee.</p></a>
+    <a class="tile w3 plain" style="background:linear-gradient(135deg,#614495,#2E4B76)"><small>// stage</small><h3>Keynotes</h3><p>Speakers announced April 2027.</p></a>
+    <a class="tile w2"><img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=900&q=70&auto=format" alt=""><small>// travel</small><h3>Venue</h3><p>Messiah University, PA. Travel and visa letters.</p></a>
+    <a class="tile w2 plain" style="background:linear-gradient(135deg,#0B7367,#002856)"><small>// schedule</small><h3>Program</h3><p>The full schedule, coming 2027.</p></a>
+    <a class="tile w2 plain" style="background:linear-gradient(135deg,#1C8AC2,#002856)"><small>// attend</small><h3>Registration</h3><p>Opens April 2027, in person or remote.</p></a>
+  </div>
+</div></section>
+
+<section class="dates"><div class="wrap">
+  <div class="t"><span class="mono">/03</span><h2 class="big">Important dates</h2></div>
+  <div class="rail">
+    <div class="next"><small>Mar 15, 2027</small><b>Paper submission</b><em>NEXT</em></div>
+    <div><small>Apr 30, 2027</small><b>Acceptance notification</b></div>
+    <div><small>May 15, 2027</small><b>Visa letter requests</b></div>
+    <div><small>May 31, 2027</small><b>Camera-ready &amp; author registration</b></div>
+    <div><small>May 31, 2027</small><b>Early Bird ends</b></div>
+    <div><small>July 2027</small><b style="color:var(--blue)">Conference</b></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div><h2>Call for Papers is open</h2><div class="mono">submission deadline: Mar 15, 2027</div></div>
+  <svg viewBox="0 0 600 40" preserveAspectRatio="none" fill="none"><path d="M0 22h260l10-16 12 30 10-22 8 8h300" stroke="#75ADCF" stroke-width="2"/></svg>
+  <a class="btn btn-gold">Read the Call for Papers</a>
+</div></section>
+
+<section style="padding:70px 0"><div class="wrap">
+  <div class="t"><span class="mono">/04</span><h2 class="big" style="font-size:30px">Sponsors and partners</h2></div>
+  <div class="logos"><div>IEEE (co-sponsorship requested)</div><div>Indexing partner (TBA)</div><div>Become a sponsor →</div></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div class="logo" style="color:#fff"><i></i>CyberPulse 2027</div><p style="margin-top:12px">Organized by Futuregen Research Foundation (India).<br>Venue: Messiah University · Mechanicsburg, PA</p></div>
+    <div><h4>CONFERENCE</h4><ul><li>About</li><li>Committees</li><li>Keynotes</li><li>Program</li></ul></div>
+    <div><h4>AUTHORS</h4><ul><li>Call for Papers</li><li>Submission</li><li>Important dates</li></ul></div>
+    <div><h4>ATTEND</h4><ul><li>Registration</li><li>Venue &amp; travel</li><li>Sponsorship</li><li>Contact</li></ul></div>
+  </div>
+  <div class="bottom"><span>© 2027 Futuregen Research Foundation</span><span>Privacy · Terms</span></div>
+</div></footer>
+
+<div class="divider">▼ EXAMPLE INNER PAGE · /call-for-papers ▼ (every page gets this banner and layout)</div>
+
+<!-- ================= INNER PAGE ================= -->
+<header><div class="wrap">
+  <div class="logo"><i></i>CyberPulse 2027</div>
+  <div class="org">Organized by Futuregen Research Foundation</div>
+  <nav><a>About</a><a class="on">Call for Papers</a><a>Program ▾</a><a>Committees</a><a>Venue</a><a>Contact</a></nav>
+  <a class="btn btn-gold btn-sm">Register</a>
+</div></header>
+<div class="banner">
+  <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=70&auto=format" alt="">
+  <div class="wrap">
+    <div class="crumb">home / <b>call-for-papers</b></div>
+    <h1>Call for Papers</h1>
+    <p>Share your research in cybersecurity, AI, cloud and cyber-physical systems, in person in Pennsylvania or remotely.</p>
+    <div class="chips"><span>deadline · Mar 15, 2027</span><span>IEEE template</span><span>4 tracks</span></div>
+  </div>
+</div>
+<div class="wrap page">
+  <aside class="toc"><small>ON THIS PAGE</small><a class="on">Tracks</a><a>Paper format</a><a>Industry credits</a><a>Key dates</a><a>Submit</a></aside>
+  <div>
+    <h2>Tracks</h2>
+    <p>CyberPulse welcomes original research and practitioner experience in four tracks.</p>
+    <div class="tracks">
+      <div class="track" style="border-top-color:#614495"><h3>Applied &amp; Trustworthy AI</h3><ul><li>ML for threat detection and response</li><li>Adversarial ML and robustness</li><li>Security of generative AI and LLMs</li></ul></div>
+      <div class="track" style="border-top-color:#1C8AC2"><h3>Cloud &amp; Network Security</h3><ul><li>Cloud, container and serverless security</li><li>Zero trust and identity</li><li>Intrusion detection</li></ul></div>
+      <div class="track" style="border-top-color:#0B7367"><h3>Cyber-Physical Systems &amp; IoT</h3><ul><li>ICS and critical infrastructure</li><li>IoT device and firmware security</li><li>Vehicles, medical devices, smart cities</li></ul></div>
+      <div class="track" style="border-top-color:#002856"><h3>Industry &amp; Practice</h3><ul><li>Case studies from real deployments</li><li>Lessons learned from incidents</li><li>Tooling and operations</li></ul></div>
+    </div>
+    <h2>Paper format</h2>
+    <p>Use the IEEE conference template (Word or LaTeX). Page limits will be published with the submission guidelines.</p>
+    <div class="aside"><a class="btn btn-gold">Go to Submission</a><span style="color:var(--gray);font-size:14px">IEEE technical co-sponsorship requested.</span></div>
+  </div>
+</div>
+</body>
+</html>
