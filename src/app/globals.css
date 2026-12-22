@@ -174,3 +174,9 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Faint dot texture for dark sections (decorative). */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(117, 173, 207, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDownIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CTA, NAV_ITEMS, isGroup } from "@/lib/nav";
 import { Logo } from "./Logo";
 import { MobileNav } from "./MobileNav";
@@ -11,21 +11,14 @@ import { MobileNav } from "./MobileNav";
 const linkClass =
   "inline-flex min-h-11 items-center rounded px-1 text-sm font-semibold text-[#CADFED] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky";
 
-export function Header({ transparentOnTop: transparentProp = false }: { transparentOnTop?: boolean }) {
+/** The current page, or a section of it (e.g. /call-for-papers/... marks Call for Papers). */
+function isCurrent(pathname: string | null, href: string) {
+  return pathname === href || Boolean(pathname?.startsWith(`${href}/`));
+}
+
+export function Header() {
   const pathname = usePathname();
-  const transparentOnTop = transparentProp || pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!transparentOnTop) return;
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [transparentOnTop]);
-
-  const solid = !transparentOnTop || scrolled;
 
   return (
     <>
@@ -36,9 +29,7 @@ export function Header({ transparentOnTop: transparentProp = false }: { transpar
         Skip to content
       </a>
       <header
-        className={`${transparentOnTop ? "fixed inset-x-0" : "sticky"} top-0 z-40 transition-colors duration-200 ${
-          solid ? "bg-navy shadow-md" : "bg-transparent"
-        }`}
+        className="sticky top-0 z-40 border-b border-sky/15 bg-navy-deep shadow-md"
       >
         {/* Below sm the organizer line wraps onto its own row under the logo and buttons. */}
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-2 sm:flex-nowrap sm:gap-x-3 sm:px-6">
@@ -73,6 +64,7 @@ export function Header({ transparentOnTop: transparentProp = false }: { transpar
                       <li key={c.href}>
                         <Link
                           href={c.href}
+                          aria-current={isCurrent(pathname, c.href) ? "page" : undefined}
                           onClick={() => setOpenGroup(null)}
                           className="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-[#CADFED] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-sky"
                         >
@@ -83,7 +75,12 @@ export function Header({ transparentOnTop: transparentProp = false }: { transpar
                   </ul>
                 </div>
               ) : (
-                <Link key={item.href} href={item.href} className={linkClass}>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                  className={`${linkClass} aria-[current=page]:text-white aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-sky)]`}
+                >
                   {item.label}
                 </Link>
               ),

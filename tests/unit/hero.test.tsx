@@ -8,7 +8,9 @@ vi.mock("next/link", () => ({
 }));
 
 import { Hero } from "@/components/site/Hero";
-import type { Settings } from "@/db/schema";
+import type { ImportantDate, Settings } from "@/db/schema";
+import { CONFERENCE_NAME, TAGLINE } from "@/lib/brand";
+import { findPaperDeadline } from "@/lib/dates";
 
 const base = {
   id: 1,
@@ -31,48 +33,80 @@ function mockMatchMedia(matches: boolean) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+const photo = { src: "/images/stock/audience.jpg", alt: "Audience", isPlaceholder: false };
+const deadline: ImportantDate = {
+  id: 1, edition: 2027, label: "Paper submission", date: "2027-03-15", extended: false, sortOrder: 0,
+};
+const hero = (settings: Settings = base, d: ImportantDate | null = deadline) =>
+  render(<Hero settings={settings} photo={photo} deadline={d ?? undefined} />);
+const fact = (label: string) => screen.getByText(label, { selector: "dt" }).nextElementSibling;
+
 describe("Hero", () => {
-  it("shows Dates TBA and no countdown when dates are null", () => {
+  it("leads with the conference title, name and tagline", () => {
     mockMatchMedia(false);
-    render(<Hero settings={base} />);
-    expect(screen.getByText(/July 2027 · Dates TBA/)).toBeInTheDocument();
-    expect(screen.queryByText("days")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Submit Paper" })).toHaveAttribute("href", "/submission");
-    expect(screen.getByRole("link", { name: /Register Now/ })).toHaveAttribute("href", "/registration");
+    hero();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("CyberPulse 2027");
+    expect(screen.getByText(CONFERENCE_NAME, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(TAGLINE, { exact: false })).toBeInTheDocument();
   });
 
-  it("takes the venue line from settings", () => {
+  it("covers the width with a tinted, decorative photo", () => {
     mockMatchMedia(false);
-    render(<Hero settings={{ ...base, locationLine: "Some Hall · Harrisburg, PA" }} />);
-    expect(
-      screen.getByText("// July 2027 · Dates TBA · Some Hall · Harrisburg, PA · Hybrid"),
-    ).toBeInTheDocument();
+    const { container } = hero();
+    const img = container.querySelector("img");
+    expect(img).toHaveAttribute("alt", "");
+    expect(img).toHaveClass("object-cover");
+    expect(container.querySelector("[data-hero-tint]")).not.toBeNull();
+  });
+
+  it("links to submission and registration", () => {
+    mockMatchMedia(false);
+    hero();
+    expect(screen.getByRole("link", { name: "Submit a paper" })).toHaveAttribute("href", "/submission");
+    expect(screen.getByRole("link", { name: "Registration opens April 2027" })).toHaveAttribute("href", "/registration");
+  });
+
+  it("lists the key facts", () => {
+    mockMatchMedia(false);
+    hero({ ...base, locationLine: "Some Hall · Harrisburg, PA" });
+    expect([...document.querySelectorAll("dt")].map((d) => d.textContent)).toEqual([
+      "Venue", "Dates", "Paper submission", "Format",
+    ]);
+    expect(fact("Venue")).toHaveTextContent("Some Hall · Harrisburg, PA");
+    expect(fact("Dates")).toHaveTextContent("July 2027 · Dates TBA");
+    expect(fact("Paper submission")).toHaveTextContent("Mar 15, 2027");
+    expect(fact("Format")).toHaveTextContent("In person + remote");
+  });
+
+  it("says to be announced without a paper deadline, and shows no countdown without dates", () => {
+    mockMatchMedia(false);
+    hero(base, null);
+    expect(fact("Paper submission")).toHaveTextContent("To be announced");
+    expect(screen.queryByText("days")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("undefined");
   });
 
   it("renders four labelled countdown units when dates are set", () => {
     mockMatchMedia(false);
-    render(
-      <Hero
-        settings={{
-          ...base,
-          conferenceStartsAt: new Date("2099-07-14T13:00:00Z"),
-          conferenceEndsAt: new Date("2099-07-16T21:00:00Z"),
-        }}
-      />,
-    );
+    hero({
+      ...base,
+      conferenceStartsAt: new Date("2099-07-14T13:00:00Z"),
+      conferenceEndsAt: new Date("2099-07-16T21:00:00Z"),
+    });
     for (const l of ["days", "hrs", "min", "sec"]) expect(screen.getByText(l)).toBeInTheDocument();
     expect(screen.getByText("Conference begins July 14, 2099")).toBeInTheDocument();
+    expect(fact("Dates")).toHaveTextContent("July 14–16, 2099");
   });
 
   it("animates the pulse line normally", () => {
     mockMatchMedia(false);
-    const { container } = render(<Hero settings={base} />);
+    const { container } = hero();
     expect(container.querySelector("svg path")).toHaveClass("pulse-draw");
   });
 
   it("uses a normalized dash length that is independent of element width", () => {
     mockMatchMedia(false);
-    const { container } = render(<Hero settings={base} />);
+    const { container } = hero();
     const path = container.querySelector("svg path");
     expect(path).toHaveAttribute("pathLength", "1");
     expect(path).not.toHaveAttribute("vector-effect");
@@ -80,7 +114,14 @@ describe("Hero", () => {
 
   it("keeps the pulse line static under reduced motion", () => {
     mockMatchMedia(true);
-    const { container } = render(<Hero settings={base} />);
+    const { container } = hero();
     expect(container.querySelector("svg path")).not.toHaveClass("pulse-draw");
+  });
+});
+
+describe("findPaperDeadline", () => {
+  it("finds the date labelled Paper submission, if any", () => {
+    expect(findPaperDeadline([{ ...deadline, label: "Paper submission (extended)" }])?.date).toBe("2027-03-15");
+    expect(findPaperDeadline([{ ...deadline, label: "Early Bird ends" }])).toBeUndefined();
   });
 });

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ImportantDate } from "@/db/schema";
+import { findPaperDeadline } from "@/lib/dates";
 import { formatCalendarDate } from "@/lib/time";
 
 export function CfpBand({ dates }: { dates: ImportantDate[] }) {
-  const deadline = dates.find((d) => d.label.startsWith("Paper submission"));
+  const deadline = findPaperDeadline(dates);
   return (
     <section aria-labelledby="cfp-band-title" className="bg-navy px-4 py-12 text-white sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">

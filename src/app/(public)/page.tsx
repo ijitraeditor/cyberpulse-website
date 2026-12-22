@@ -8,7 +8,9 @@ import { LogoStrip } from "@/components/site/LogoStrip";
 import { Pillars } from "@/components/site/Pillars";
 import { link } from "@/content/styles";
 import { listDates } from "@/db/queries/dates";
+import { getSitePhotos } from "@/db/queries/photos";
 import { getSettings } from "@/db/queries/settings";
+import { findPaperDeadline } from "@/lib/dates";
 import { listSponsors } from "@/db/queries/sponsors";
 
 export const metadata: Metadata = {
@@ -18,7 +20,8 @@ export const metadata: Metadata = {
 };
 
 async function HomeHero() {
-  return <Hero settings={await getSettings()} />;
+  const [settings, photos, dates] = await Promise.all([getSettings(), getSitePhotos(), listDates()]);
+  return <Hero settings={settings} photo={photos.home_hero} deadline={findPaperDeadline(dates)} />;
 }
 
 async function HomeCfpBand() {
@@ -42,7 +45,6 @@ export default function Home() {
       <Suspense fallback={null}>
         <HomeHero />
       </Suspense>
-      <div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-navy via-navy-700 to-blue" />
       <Pillars />
       <Suspense fallback={null}>
         <HomeCfpBand />
