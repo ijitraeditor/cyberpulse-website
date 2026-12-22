@@ -1,7 +1,16 @@
 import Link from "next/link";
 import type { ImportantDate } from "@/db/schema";
 import { formatCalendarDate } from "@/lib/time";
-import { button, h2, h3, link, p, ul } from "./styles";
+import { button, h3, link, p, ul } from "./styles";
+import { H2 } from "./Heading";
+
+/** Section headings, in page order, for the On this page menu. */
+export const CFP_TOC = [
+  "Tracks",
+  "Paper format",
+  "Credits for industry presenters",
+  "Key dates",
+];
 
 export const IEEE_TEMPLATES_URL = "https://www.ieee.org/conferences/publishing/templates.html";
 
@@ -9,7 +18,7 @@ export const IEEE_TEMPLATES_URL = "https://www.ieee.org/conferences/publishing/t
 const TRACKS = [
   {
     name: "Applied & Trustworthy AI",
-    bar: "border-purple",
+    bar: "border-t-purple",
     topics: [
       "Machine learning for threat detection and response",
       "Adversarial machine learning and model robustness",
@@ -19,7 +28,7 @@ const TRACKS = [
   },
   {
     name: "Cloud & Network Security",
-    bar: "border-blue",
+    bar: "border-t-blue",
     topics: [
       "Cloud, container and serverless security",
       "Zero trust architectures and identity management",
@@ -29,7 +38,7 @@ const TRACKS = [
   },
   {
     name: "Cyber-Physical Systems & IoT",
-    bar: "border-teal",
+    bar: "border-t-teal",
     topics: [
       "Industrial control system and critical infrastructure security",
       "IoT device, firmware and protocol security",
@@ -39,7 +48,7 @@ const TRACKS = [
   },
   {
     name: "Industry & Practice",
-    bar: "border-navy",
+    bar: "border-t-navy",
     note: "For practitioners: experience from real deployments is welcome.",
     topics: [
       "Case studies from security, cloud and AI teams",
@@ -70,9 +79,10 @@ export function CfpContent({
         </Link>
       </p>
 
-      <h2 className={h2}>Tracks</h2>
+      <H2>Tracks</H2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
       {TRACKS.map((track) => (
-        <section key={track.name} className={`mt-5 border-l-4 pl-4 ${track.bar}`}>
+        <section key={track.name} className={`rounded-2xl border border-t-4 bg-white p-5 shadow-[0_18px_36px_-28px_rgba(0,26,58,0.45)] ${track.bar}`}>
           <h3 className={h3}>{track.name}</h3>
           {track.note && <p className="mt-1">{track.note}</p>}
           <ul className={ul}>
@@ -82,8 +92,9 @@ export function CfpContent({
           </ul>
         </section>
       ))}
+      </div>
 
-      <h2 className={h2}>Paper format</h2>
+      <H2>Paper format</H2>
       {/* ORGANIZER: review */}
       <p className={p}>Prepare your paper with the IEEE conference template:</p>
       <ul className={ul}>
@@ -101,13 +112,13 @@ export function CfpContent({
       {/* ORGANIZER: review */}
       <p className={p}>Page limits: to be announced.</p>
 
-      <h2 className={h2}>Credits for industry presenters</h2>
+      <H2>Credits for industry presenters</H2>
       {/* ORGANIZER: review */}
       <p className={p}>
         Conference participation is eligible for self-reported CPE credits (e.g., ISC2).
       </p>
 
-      <h2 className={h2}>Key dates</h2>
+      <H2>Key dates</H2>
       {dates.length === 0 ? (
         <p className={p}>Key dates will be announced.</p>
       ) : (

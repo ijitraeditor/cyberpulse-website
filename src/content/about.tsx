@@ -1,5 +1,15 @@
 import { CONFERENCE_NAME, TAGLINE } from "@/lib/brand";
-import { h2, p, ul } from "./styles";
+import { p, ul } from "./styles";
+import { H2 } from "./Heading";
+
+/** Section headings, in page order, for the On this page menu. */
+export const ABOUT_TOC = [
+  "Mission",
+  "Scope",
+  "Inaugural vision",
+  "Organizer",
+  "Venue and format",
+];
 
 export function AboutContent() {
   return (
@@ -9,14 +19,14 @@ export function AboutContent() {
         CyberPulse 2027 is the inaugural {CONFERENCE_NAME}. {TAGLINE}.
       </p>
 
-      <h2 className={h2}>Mission</h2>
+      <H2>Mission</H2>
       {/* ORGANIZER: review */}
       <p className={p}>
         To bring researchers and practitioners together to share work that makes intelligent,
         connected systems secure and trustworthy.
       </p>
 
-      <h2 className={h2}>Scope</h2>
+      <H2>Scope</H2>
       {/* ORGANIZER: review */}
       <ul className={ul}>
         <li>Applied &amp; Trustworthy AI</li>
@@ -29,18 +39,18 @@ export function AboutContent() {
         security, cloud and AI professionals worldwide.
       </p>
 
-      <h2 className={h2}>Inaugural vision</h2>
+      <H2>Inaugural vision</H2>
       {/* ORGANIZER: review */}
       <p className={p}>
         In its first year, CyberPulse aims to start a lasting international forum where academic
         research and industry experience inform each other.
       </p>
 
-      <h2 className={h2}>Organizer</h2>
+      <H2>Organizer</H2>
       {/* ORGANIZER: review */}
       <p className={p}>CyberPulse 2027 is organized by Futuregen Research Foundation (India).</p>
 
-      <h2 className={h2}>Venue and format</h2>
+      <H2>Venue and format</H2>
       {/* ORGANIZER: review */}
       <p className={p}>
         The conference takes place in July 2027 at the venue, Messiah University in Mechanicsburg,

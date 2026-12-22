@@ -10,7 +10,7 @@ vi.mock("next/link", () => ({
 }));
 
 import { CfpBand } from "@/components/site/CfpBand";
-import { ComingSoon } from "@/components/site/ComingSoon";
+import { ComingSoonView } from "@/components/site/ComingSoonView";
 import { CfpContent } from "@/content/cfp";
 import { SubmissionContent } from "@/content/submission";
 import { VenueContent } from "@/content/venue";
@@ -43,7 +43,7 @@ describe("CfpBand", () => {
 
 describe("ComingSoon", () => {
   it("has one h1, the opening date and a CFP link", () => {
-    render(<ComingSoon title="Registration" opens="April 2027" />);
+    render(<ComingSoonView title="Registration" opens="April 2027" intro="Register to attend." crumb="registration" />);
     expect(screen.getByRole("heading", { level: 1, name: "Registration" })).toBeInTheDocument();
     expect(screen.getByText(/Opening April 2027/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Read the Call for Papers" })).toHaveAttribute(

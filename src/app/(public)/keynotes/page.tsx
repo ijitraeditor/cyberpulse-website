@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function KeynotesPage() {
-  return <ComingSoon title="Keynotes" opens="April 2027" />;
+  return <ComingSoon title="Keynotes" opens="April 2027" intro="Leaders in security, AI, cloud and cyber-physical systems." crumb="keynotes" slot="keynotes" />;
 }

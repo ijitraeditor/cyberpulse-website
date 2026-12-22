@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { PageShell } from "@/components/site/PageShell";
-import { SubmissionContent } from "@/content/submission";
+import { SUBMISSION_TOC, SubmissionContent } from "@/content/submission";
+import { getSitePhotos } from "@/db/queries/photos";
 import { getSettings } from "@/db/queries/settings";
+import { tocItems } from "@/lib/toc";
 
 export const metadata: Metadata = {
   title: "Submission · CyberPulse 2027",
   description: "How to prepare, anonymize and submit your paper to CyberPulse 2027.",
 };
 
-async function Submission() {
-  const { submissionUrl } = await getSettings();
-  return <SubmissionContent submissionUrl={submissionUrl} />;
-}
-
-export default function SubmissionPage() {
+export default async function SubmissionPage() {
+  const [{ submissionUrl }, photos] = await Promise.all([getSettings(), getSitePhotos()]);
   return (
-    <PageShell title="Paper submission">
-      <Suspense fallback={null}>
-        <Submission />
-      </Suspense>
+    // ORGANIZER: review the intro sentence.
+    <PageShell
+      title="Paper submission"
+      intro="How to prepare your paper with the IEEE template and submit it."
+      crumb="submission"
+      photo={photos.submission}
+      toc={tocItems(SUBMISSION_TOC)}
+    >
+      <SubmissionContent submissionUrl={submissionUrl} />
     </PageShell>
   );
 }

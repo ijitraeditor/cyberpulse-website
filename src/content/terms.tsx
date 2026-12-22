@@ -1,5 +1,20 @@
 import Link from "next/link";
-import { h2, link, p, ul } from "./styles";
+import { link, p, ul } from "./styles";
+import { H2 } from "./Heading";
+
+/** Section headings, in page order, for the On this page menu. */
+export const TERMS_TOC = [
+  "Using this website",
+  "Accuracy and changes",
+  "Paper submissions",
+  "Registration and refunds",
+  "Intellectual property",
+  "Links to other websites",
+  "Limitation of liability",
+  "Privacy",
+  "Governing law",
+  "Changes to these terms",
+];
 
 /*
  * ORGANIZER: review — drafted by the site builder, not by a lawyer.
@@ -18,7 +33,7 @@ export function TermsContent() {
         these terms.
       </p>
 
-      <h2 className={h2}>Using this website</h2>
+      <H2>Using this website</H2>
       <ul className={ul}>
         <li>Use the website lawfully and only for purposes related to the conference.</li>
         <li>
@@ -28,7 +43,7 @@ export function TermsContent() {
         <li>Information you send us must be accurate and must not infringe anyone&apos;s rights.</li>
       </ul>
 
-      <h2 className={h2}>Accuracy and changes</h2>
+      <H2>Accuracy and changes</H2>
       <p className={p}>
         We work to keep dates, the program and other details correct, but they may change. Speakers,
         sessions and deadlines may be updated, and the conference format may be adjusted if
@@ -37,34 +52,34 @@ export function TermsContent() {
         for the conference or this website.
       </p>
 
-      <h2 className={h2}>Paper submissions</h2>
+      <H2>Paper submissions</H2>
       <p className={p}>
         Papers are submitted through the external submission system linked on the Submission page,
         which has its own terms. Review, acceptance and publication follow the rules stated in the
         Call for Papers. IEEE technical co-sponsorship has been requested and is not yet confirmed.
       </p>
 
-      <h2 className={h2}>Registration and refunds</h2>
+      <H2>Registration and refunds</H2>
       <p className={p}>
         {/* ORGANIZER: review — supply the refund and cancellation policy before Launch 2. */}
         Registration is not open yet. The fees, payment, cancellation, substitution and refund terms
         will be published here before registration opens and will apply to every registration.
       </p>
 
-      <h2 className={h2}>Intellectual property</h2>
+      <H2>Intellectual property</H2>
       <p className={p}>
         The website&apos;s text, design and the CyberPulse name and logo belong to Futuregen
         Research Foundation. Sponsor logos and speaker photos belong to their owners and are shown
         with permission. You may share links to the website and quote short passages with credit.
       </p>
 
-      <h2 className={h2}>Links to other websites</h2>
+      <H2>Links to other websites</H2>
       <p className={p}>
         The website links to other services, such as the paper submission system, IEEE templates,
         maps and PayPal. We are not responsible for their content or their privacy practices.
       </p>
 
-      <h2 className={h2}>Limitation of liability</h2>
+      <H2>Limitation of liability</H2>
       <p className={p}>
         The website is provided &ldquo;as is&rdquo;. To the extent the law allows, Futuregen
         Research Foundation is not liable for indirect or consequential loss arising from using the
@@ -72,7 +87,7 @@ export function TermsContent() {
         limits liability that cannot be limited by law.
       </p>
 
-      <h2 className={h2}>Privacy</h2>
+      <H2>Privacy</H2>
       <p className={p}>
         How we handle personal information is explained in our{" "}
         <Link href="/privacy" className={link}>
@@ -81,14 +96,14 @@ export function TermsContent() {
         .
       </p>
 
-      <h2 className={h2}>Governing law</h2>
+      <H2>Governing law</H2>
       <p className={p}>
         {/* ORGANIZER: review — confirm governing law and courts with your adviser. */}
         These terms are governed by the laws of India. Before going to court, we will first try to
         resolve any dispute informally with you.
       </p>
 
-      <h2 className={h2}>Changes to these terms</h2>
+      <H2>Changes to these terms</H2>
       <p className={p}>
         We may update these terms, for example when registration opens. The date at the top shows the
         latest version. Questions? Use the{" "}

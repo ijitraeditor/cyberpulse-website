@@ -1,5 +1,21 @@
 import Link from "next/link";
-import { h2, link, p, ul } from "./styles";
+import { link, p, ul } from "./styles";
+import { H2 } from "./Heading";
+
+/** Section headings, in page order, for the On this page menu. */
+export const PRIVACY_TOC = [
+  "Who we are",
+  "What we collect",
+  "Registration and payments",
+  "Who we share it with",
+  "Cookies",
+  "How long we keep it",
+  "How we protect it",
+  "Your rights",
+  "Children",
+  "Changes to this policy",
+  "Contact",
+];
 
 /*
  * ORGANIZER: review — drafted by the site builder, not by a lawyer.
@@ -17,14 +33,14 @@ export function PrivacyContent() {
         and what you can ask us to do with it. We collect as little as we can.
       </p>
 
-      <h2 className={h2}>Who we are</h2>
+      <H2>Who we are</H2>
       <p className={p}>
         CyberPulse 2027 is organized by Futuregen Research Foundation (India), which is responsible
         for the personal information described here. Messiah University (Mechanicsburg, PA) is the
         conference venue only and does not receive information you submit through this website.
       </p>
 
-      <h2 className={h2}>What we collect</h2>
+      <H2>What we collect</H2>
       <ul className={ul}>
         <li>
           <strong>Contact form:</strong> your name, email address, subject and message. We use them
@@ -50,14 +66,14 @@ export function PrivacyContent() {
         We do not sell personal information, and we do not use it for advertising.
       </p>
 
-      <h2 className={h2}>Registration and payments</h2>
+      <H2>Registration and payments</H2>
       <p className={p}>
         Registration is not open yet. Before it opens, this policy will be updated to explain what
         registration collects, how payments are handled by PayPal (we never see or store your card
         details), and how visa-letter information is protected and deleted after the conference.
       </p>
 
-      <h2 className={h2}>Who we share it with</h2>
+      <H2>Who we share it with</H2>
       <p className={p}>
         Only the service providers needed to run the website: our web host (Hostinger), which stores
         the website and its database, and our email provider, which delivers contact-form messages
@@ -65,14 +81,14 @@ export function PrivacyContent() {
         the law requires it.
       </p>
 
-      <h2 className={h2}>Cookies</h2>
+      <H2>Cookies</H2>
       <p className={p}>
         Visitors to the public website receive no analytics, advertising or tracking cookies. The
         only cookie is a strictly necessary sign-in cookie used by organizers in the admin area,
         which expires after 8 hours.
       </p>
 
-      <h2 className={h2}>How long we keep it</h2>
+      <H2>How long we keep it</H2>
       <p className={p}>
         {/* ORGANIZER: review — confirm you can keep to these periods. */}
         Contact-form messages are kept only as long as needed to deal with your enquiry, and are
@@ -80,13 +96,13 @@ export function PrivacyContent() {
         when the person no longer helps run the website.
       </p>
 
-      <h2 className={h2}>How we protect it</h2>
+      <H2>How we protect it</H2>
       <p className={p}>
         The website uses HTTPS. Admin access is limited to named organizers with individual
         accounts, passwords are stored only as secure hashes, and sign-in attempts are rate-limited.
       </p>
 
-      <h2 className={h2}>Your rights</h2>
+      <H2>Your rights</H2>
       <p className={p}>
         Depending on where you live (for example, under India&apos;s Digital Personal Data
         Protection Act, the EU or UK GDPR, or US state privacy laws), you may have the right to:
@@ -99,19 +115,19 @@ export function PrivacyContent() {
       </ul>
       <p className={p}>We will reply within 30 days. We will not charge you for a reasonable request.</p>
 
-      <h2 className={h2}>Children</h2>
+      <H2>Children</H2>
       <p className={p}>
         This website is meant for researchers and professionals. We do not knowingly collect
         information from children under 16.
       </p>
 
-      <h2 className={h2}>Changes to this policy</h2>
+      <H2>Changes to this policy</H2>
       <p className={p}>
         We will update this page when the website changes, for example when registration opens. The
         date at the top shows the latest version.
       </p>
 
-      <h2 className={h2}>Contact</h2>
+      <H2>Contact</H2>
       <p className={p}>
         For any privacy question or request, write to us through the{" "}
         <Link href="/contact" className={link}>

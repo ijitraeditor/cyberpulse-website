@@ -1,17 +1,9 @@
-import Link from "next/link";
-import { button, p } from "@/content/styles";
-import { PageShell } from "./PageShell";
+import { getSitePhotos } from "@/db/queries/photos";
+import type { PhotoSlot } from "@/lib/photos";
+import { ComingSoonView, type ComingSoonProps } from "./ComingSoonView";
 
-export function ComingSoon({ title, opens }: { title: string; opens: string }) {
-  return (
-    <PageShell title={title}>
-      <p className={`${p} text-lg`}>Opening {opens}.</p>
-      <p className={p}>In the meantime, paper authors can start with the Call for Papers.</p>
-      <p className="mt-6">
-        <Link href="/call-for-papers" className={button}>
-          Read the Call for Papers
-        </Link>
-      </p>
-    </PageShell>
-  );
+/** Loads the page's banner photo, then renders the view. */
+export async function ComingSoon({ slot, ...props }: ComingSoonProps & { slot: PhotoSlot }) {
+  const photos = await getSitePhotos();
+  return <ComingSoonView {...props} photo={photos[slot]} />;
 }

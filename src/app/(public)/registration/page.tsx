@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function RegistrationPage() {
-  return <ComingSoon title="Registration" opens="April 2027" />;
+  return <ComingSoon title="Registration" opens="April 2027" intro="Register to attend in person in Pennsylvania or remotely." crumb="registration" slot="registration" />;
 }

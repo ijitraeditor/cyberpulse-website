@@ -1,13 +1,20 @@
 import Link from "next/link";
 import { IEEE_TEMPLATES_URL } from "./cfp";
-import { button, h2, link, p, ul } from "./styles";
+import { button, link, p, ul } from "./styles";
+import { H2 } from "./Heading";
+
+/** Section headings, in page order, for the On this page menu. */
+export const SUBMISSION_TOC = [
+  "Submission steps",
+  "Anonymizing industry case studies",
+  "Template downloads",
+  "Submit your paper",
+];
 
 export function SubmissionContent({ submissionUrl }: { submissionUrl: string | null }) {
   return (
     <>
-      <h2 id="submission-steps" className={h2}>
-        Submission steps
-      </h2>
+      <H2 id="submission-steps">Submission steps</H2>
       {/* ORGANIZER: review */}
       <ol aria-labelledby="submission-steps" className="mt-3 list-decimal space-y-2 pl-5">
         <li>
@@ -23,7 +30,7 @@ export function SubmissionContent({ submissionUrl }: { submissionUrl: string | n
         <li>Watch your email for the acceptance notification.</li>
       </ol>
 
-      <h2 className={h2}>Anonymizing industry case studies</h2>
+      <H2>Anonymizing industry case studies</H2>
       {/* ORGANIZER: review */}
       <p className={p}>Before you submit a case study, remove:</p>
       <ul className={ul}>
@@ -37,7 +44,7 @@ export function SubmissionContent({ submissionUrl }: { submissionUrl: string | n
         systems or incidents.
       </p>
 
-      <h2 className={h2}>Template downloads</h2>
+      <H2>Template downloads</H2>
       {/* ORGANIZER: review */}
       <p className={p}>Templates are downloaded from IEEE&apos;s official template page:</p>
       <ul className={ul}>
@@ -53,7 +60,7 @@ export function SubmissionContent({ submissionUrl }: { submissionUrl: string | n
         </li>
       </ul>
 
-      <h2 className={h2}>Submit your paper</h2>
+      <H2>Submit your paper</H2>
       <p className="mt-4">
         {submissionUrl ? (
           <a href={submissionUrl} className={button}>

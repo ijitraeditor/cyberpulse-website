@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { PageShell } from "@/components/site/PageShell";
 import { CommitteeGrid } from "@/components/site/CommitteeGrid";
 import { listCommitteeByGroup } from "@/db/queries/committee";
+import { getSitePhotos } from "@/db/queries/photos";
 
 export const metadata: Metadata = {
   title: "Committees · CyberPulse 2027",
-  description: "The chairs, organizing committee and international advisory board of CyberPulse 2027.",
+  description: "The general, publication and TPC chairs and the program committee of CyberPulse 2027.",
 };
 
-async function Committee() {
-  return <CommitteeGrid groups={await listCommitteeByGroup()} />;
-}
-
-export default function CommitteesPage() {
+export default async function CommitteesPage() {
+  const [groups, photos] = await Promise.all([listCommitteeByGroup(), getSitePhotos()]);
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12">
-      <h1 className="font-heading text-3xl font-bold text-navy">Committees</h1>
-      <Suspense fallback={null}>
-        <Committee />
-      </Suspense>
-    </div>
+    // ORGANIZER: review the intro sentence.
+    <PageShell
+      title="Committees"
+      intro="The people organizing and reviewing CyberPulse 2027."
+      crumb="committees"
+      photo={photos.committees}
+      wide
+    >
+      <CommitteeGrid groups={groups} />
+    </PageShell>
   );
 }
