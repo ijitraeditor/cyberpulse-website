@@ -84,6 +84,17 @@ describe("CommitteeGrid", () => {
     expect(screen.queryByText("GH")).toBeNull();
   });
 
+  it("frames a portrait photo as a rounded rectangle cropped from the top, so the face shows", () => {
+    render(
+      <CommitteeGrid
+        groups={groups({ advisory: [member({ photoPath: "/uploads/committee/a.png", photoAlt: "Grace in uniform" })] })}
+      />,
+    );
+    const img = screen.getByRole("img", { name: "Grace in uniform" });
+    expect(img).toHaveClass("aspect-[4/5]", "object-cover", "object-[50%_20%]", "rounded-lg");
+    expect(img).not.toHaveClass("rounded-full");
+  });
+
   it("shows a photo placeholder for unfilled seats and hides an empty country", () => {
     render(
       <CommitteeGrid
@@ -97,5 +108,15 @@ describe("CommitteeGrid", () => {
     expect(screen.getByTestId("photo-placeholder")).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByText("TB")).toBeNull();
     expect(screen.getByRole("listitem").querySelectorAll("p")).toHaveLength(2);
+  });
+
+  it("puts small groups side by side and gives large groups the full width", () => {
+    const pc = Array.from({ length: 5 }, (_, i) =>
+      member({ id: 10 + i, group: "program_committee", name: "To be announced" }),
+    );
+    render(<CommitteeGrid groups={groups({ advisory: [member()], program_committee: pc })} />);
+    const section = (name: RegExp) => screen.getByRole("heading", { level: 2, name }).closest("section")!;
+    expect(section(/Advisory/i)).toHaveClass("col-span-1");
+    expect(section(/Program Committee/i)).toHaveClass("col-span-full");
   });
 });
