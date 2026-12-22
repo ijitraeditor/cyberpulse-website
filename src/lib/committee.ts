@@ -17,7 +17,7 @@ export const COMMITTEE_HEADINGS: Record<CommitteeGroup, string> = {
   general_chair: "General Chairs",
   publication_chair: "Publication Chair",
   tpc_chair: "TPC Chair",
-  program_committee: "Program Committee Chairs",
+  program_committee: "Program Committee Members",
   organizing: "Organizing Committee",
   advisory: "International Advisory Board",
 };
@@ -64,7 +64,7 @@ export const COMMITTEE_SEED: SeedMember[] = [
   ...Array.from({ length: 10 }, (): SeedMember => ({
     group: "program_committee",
     name: PLACEHOLDER_NAME,
-    title: "Program Committee Chair",
+    title: "Program Committee Member",
     affiliation: "Affiliation to be announced",
     country: "",
   })),

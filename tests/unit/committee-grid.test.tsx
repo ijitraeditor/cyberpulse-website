@@ -52,7 +52,7 @@ describe("CommitteeGrid", () => {
       "General Chairs",
       "Publication Chair",
       "TPC Chair",
-      "Program Committee Chairs",
+      "Program Committee Members",
       "Organizing Committee",
       "International Advisory Board",
     ]);
