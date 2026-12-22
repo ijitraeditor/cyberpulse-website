@@ -1,11 +1,8 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { headers } from "next/headers";
 import { z } from "zod";
 import { signIn } from "@/auth";
-import { clientIp } from "@/lib/client-ip";
-import { rateLimit } from "@/lib/rate-limit";
 import { safeNext } from "@/lib/safe-next";
 
 export type LoginState = { error: string | null };
@@ -23,10 +20,6 @@ export async function loginAction(
   _prev: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  // Per IP, in this process only (see rateLimit).
-  if (!rateLimit(`login:${clientIp(await headers())}`, 10, 15 * 60 * 1000).allowed) {
-    return { error: LIMITED };
-  }
   const parsed = schema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -38,7 +31,10 @@ export async function loginAction(
       redirectTo: safeNext(formData.get("next")),
     });
   } catch (e) {
-    if (e instanceof AuthError) return { error: GENERIC };
+    if (e instanceof AuthError) {
+      // The limit itself is enforced in authorize() (src/auth.ts).
+      return { error: (e as { code?: string }).code === "rate_limited" ? LIMITED : GENERIC };
+    }
     throw e; // redirect signal
   }
   return { error: null };

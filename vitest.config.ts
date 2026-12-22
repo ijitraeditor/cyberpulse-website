@@ -11,5 +11,7 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     include: ["**/*.test.{ts,tsx}"],
     passWithNoTests: true,
+    // next-auth imports "next/server" without an extension, which only Vite resolves.
+    server: { deps: { inline: ["next-auth"] } },
   },
 });

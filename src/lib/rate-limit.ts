@@ -7,7 +7,10 @@
  */
 type Bucket = { hits: number[]; windowMs: number };
 
-const buckets = new Map<string, Bucket>();
+// On globalThis because Next can load this module more than once in one process
+// (route handlers and server actions are bundled separately); they share counts.
+const globalForLimits = globalThis as unknown as { __rateLimits?: Map<string, Bucket> };
+const buckets = (globalForLimits.__rateLimits ??= new Map<string, Bucket>());
 /** Above this many keys, expired ones are dropped so memory stays bounded. */
 const SWEEP_AT = 5000;
 

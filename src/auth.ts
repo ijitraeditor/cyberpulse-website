@@ -1,12 +1,19 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { verifyCredentials } from "@/db/queries/users";
+import { clientIp } from "@/lib/client-ip";
+import { rateLimit } from "@/lib/rate-limit";
 
 const credentialsSchema = z.object({
   email: z.string().min(1),
   password: z.string().min(1),
 });
+
+/** `code` tells the login action which message to show. */
+class RateLimitedSignin extends CredentialsSignin {
+  code = "rate_limited";
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
@@ -14,7 +21,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },
-      async authorize(raw) {
+      // Every password check passes through here, whether it comes from the login
+      // form or a direct POST to /api/auth/callback/credentials.
+      async authorize(raw, request) {
+        if (!rateLimit(`login:${clientIp(request.headers)}`, 10, 15 * 60 * 1000).allowed) {
+          throw new RateLimitedSignin();
+        }
         const parsed = credentialsSchema.safeParse(raw);
         if (!parsed.success) return null;
         return verifyCredentials(parsed.data.email, parsed.data.password);

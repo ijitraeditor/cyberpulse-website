@@ -99,7 +99,20 @@ curl -i https://staging.<domain>/api/health   # 200 {"ok":true,"db":true}
 Then redeploy once and re-check the `UPLOAD_DIR` test file (section 5).
 Record the final exact steps, Node version, and paths here.
 
-## 8. Findings (fill in during spike)
+## 8. Client IP behind Hostinger's proxy (rate limits)
+
+TODO (verify on Hostinger): how the proxy sets `x-forwarded-for`. The sign-in limit
+(10 per 15 minutes) and the contact form limit (5 per 10 minutes) key on its **first**
+value, falling back to `x-real-ip`. If the proxy appends to a header sent by the client
+instead of replacing it, anyone can pick their own "IP" and get past both limits.
+
+Check: send requests with a made-up `X-Forwarded-For` (6 contact form submissions, a
+different value each time, within 10 minutes). The 6th must still be refused. If it is
+accepted, change `src/lib/client-ip.ts` to read the entry the proxy adds.
+
+The limits are held in memory, so they assume a single Node process.
+
+## 9. Findings (fill in during spike)
 
 - Node version: TODO (verify on Hostinger)
 - Build/start commands as entered: TODO (verify on Hostinger)
@@ -108,3 +121,4 @@ Record the final exact steps, Node version, and paths here.
 - How migrations were run: TODO (verify on Hostinger)
 - Uploads survived redeploy: TODO (verify on Hostinger)
 - `next build` memory OK: TODO (verify on Hostinger)
+- `x-forwarded-for` cannot be spoofed by the client: TODO (verify on Hostinger)
