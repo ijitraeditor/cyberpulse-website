@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import type { ImportantDate } from "@/db/schema";
 import { formatCalendarDate } from "@/lib/time";
 import type { TimelineStatus } from "@/lib/timeline";
+import { SectionTitle } from "./SectionTitle";
 
 /** `status` is omitted while today's date is not yet known (prerendered shell). */
 export type TimelineEntry = ImportantDate & { status?: TimelineStatus };
@@ -18,15 +19,14 @@ const DOT: Record<TimelineStatus, string> = {
   upcoming: "border-blue bg-white",
 };
 
-export function Timeline({ items }: { items: TimelineEntry[] }) {
+/** `conference`, when given, ends the rail with the conference itself. */
+export function Timeline({ items, conference }: { items: TimelineEntry[]; conference?: string }) {
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="dates-title" className="bg-paper px-4 py-16 text-ink sm:px-6">
+    <section aria-labelledby="dates-title" className="bg-paper px-4 py-20 text-ink sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <h2 id="dates-title" className="font-heading text-3xl font-bold text-navy">
-          Important dates
-        </h2>
-        <ol className="mt-8 flex flex-col md:flex-row">
+        <SectionTitle index={3} id="dates-title" title="Important dates" />
+        <ol className="flex flex-col md:flex-row">
           {items.map((d) => {
             const next = d.status === "next";
             const past = d.status === "past";
@@ -61,6 +61,13 @@ export function Timeline({ items }: { items: TimelineEntry[] }) {
               </li>
             );
           })}
+          {conference && (
+            <li className="relative flex-1 border-l-2 border-sky/50 pl-6 md:border-l-0 md:border-t-2 md:pl-0 md:pt-6">
+              <span aria-hidden="true" className="absolute -left-[9px] top-0 size-4 rounded-full border-2 border-blue bg-blue md:-top-[9px] md:left-0" />
+              <p className="font-mono text-sm text-navy">{conference}</p>
+              <p className="mt-1 font-heading font-semibold text-blue">Conference</p>
+            </li>
+          )}
         </ol>
       </div>
     </section>
