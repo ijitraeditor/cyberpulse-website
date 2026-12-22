@@ -9,6 +9,7 @@ export const NAV_ITEMS: Item[] = [
   { href: "/admin/dates", label: "Dates" },
   { href: "/admin/committee", label: "Committee" },
   { href: "/admin/sponsors", label: "Sponsors" },
+  { href: "/admin/photos", label: "Photos" },
   { href: "/admin/messages", label: "Messages", adminOnly: true },
   { href: "/admin/users", label: "Users", adminOnly: true },
   { href: "/admin/settings", label: "Settings", adminOnly: true },

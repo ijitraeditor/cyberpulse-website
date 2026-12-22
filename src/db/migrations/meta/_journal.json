@@ -15,6 +15,13 @@
       "when": 1797962691690,
       "tag": "0001_pale_doctor_strange",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797968731425,
+      "tag": "0002_thin_mysterio",
+      "breakpoints": true
     }
   ]
 }

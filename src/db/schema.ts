@@ -5,6 +5,7 @@ import {
   int,
   mysqlEnum,
   mysqlTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -93,6 +94,19 @@ export const contactMessages = mysqlTable("contact_messages", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   readAt: datetime("read_at"),
 });
+
+/** Organizer-uploaded replacements for the bundled stock photos (src/lib/photos.ts). */
+export const sitePhotos = mysqlTable(
+  "site_photos",
+  {
+    edition: edition(),
+    slot: varchar("slot", { length: 40 }).notNull(),
+    path: varchar("path", { length: 255 }).notNull(),
+    alt: varchar("alt", { length: 255 }).notNull(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (t) => [primaryKey({ columns: [t.edition, t.slot] })],
+);
 
 export type Settings = typeof settings.$inferSelect;
 export type User = typeof users.$inferSelect;

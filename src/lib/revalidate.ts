@@ -1,6 +1,6 @@
 import { updateTag } from "next/cache";
 
-export type PublicTag = "settings" | "dates" | "committee" | "sponsors";
+export type PublicTag = "settings" | "dates" | "committee" | "sponsors" | "photos";
 
 /**
  * Expire cached public data. Uses `updateTag` (Next 16): server-action-only,
