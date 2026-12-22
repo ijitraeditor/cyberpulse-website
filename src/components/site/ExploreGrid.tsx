@@ -19,10 +19,12 @@ export function ExploreGrid({
   photos,
   deadline,
   locationLine,
+  keynoteCount = 0,
 }: {
   photos: Record<PhotoSlot, ResolvedPhoto>;
   deadline: ImportantDate | undefined;
   locationLine: string;
+  keynoteCount?: number;
 }) {
   // ORGANIZER: review the status lines.
   const tiles: Tile[] = [
@@ -46,7 +48,10 @@ export function ExploreGrid({
       title: "Keynotes",
       href: "/keynotes",
       label: "// stage",
-      status: "Speakers announced April 2027",
+      status:
+        keynoteCount > 0
+          ? `${keynoteCount} keynote speaker${keynoteCount === 1 ? "" : "s"} announced`
+          : "Speakers announced April 2027",
       span: "lg:col-span-3",
       gradient: "bg-[linear-gradient(135deg,var(--color-purple),var(--color-navy-700))]",
     },

@@ -11,6 +11,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { SectionTitle } from "@/components/site/SectionTitle";
 import { Timeline } from "@/components/site/Timeline";
 import { listDates } from "@/db/queries/dates";
+import { listKeynotes } from "@/db/queries/keynotes";
 import { getSitePhotos } from "@/db/queries/photos";
 import { getSettings } from "@/db/queries/settings";
 import { listSponsors } from "@/db/queries/sponsors";
@@ -31,9 +32,19 @@ async function HomeHero() {
 }
 
 async function HomeExplore() {
-  const [settings, photos, dates] = await Promise.all([getSettings(), getSitePhotos(), listDates()]);
+  const [settings, photos, dates, speakers] = await Promise.all([
+    getSettings(),
+    getSitePhotos(),
+    listDates(),
+    listKeynotes(),
+  ]);
   return (
-    <ExploreGrid photos={photos} deadline={findPaperDeadline(dates)} locationLine={settings.locationLine} />
+    <ExploreGrid
+      photos={photos}
+      deadline={findPaperDeadline(dates)}
+      locationLine={settings.locationLine}
+      keynoteCount={speakers.length}
+    />
   );
 }
 

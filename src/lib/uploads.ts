@@ -3,7 +3,7 @@ import { mkdir, realpath, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, type ImageType } from "@/lib/upload-rules";
 
-const FOLDERS = ["committee", "sponsors", "site"] as const;
+const FOLDERS = ["committee", "sponsors", "site", "keynotes"] as const;
 export type UploadFolder = (typeof FOLDERS)[number];
 
 export class UploadError extends Error {

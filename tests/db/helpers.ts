@@ -10,6 +10,7 @@ const TABLES = [
   "sponsors",
   "contact_messages",
   "site_photos",
+  "keynotes",
 ];
 
 export async function resetDb(): Promise<void> {

@@ -56,6 +56,18 @@ export const committeeMemberSchema = z.object({
   photoAlt: z.string().trim().max(255, "Use 255 characters or fewer"),
 });
 
+const optionalText = (max: number) => z.string().trim().max(max, `Use ${max} characters or fewer`);
+
+export const keynoteSchema = z.object({
+  name: requiredText("Name", 160),
+  affiliation: requiredText("Affiliation", 255),
+  talkTitle: requiredText("Talk title", 255),
+  bio: optionalText(3000),
+  abstract: optionalText(3000),
+  // Required only with a photo; the action checks that.
+  photoAlt: optionalText(255),
+});
+
 /** Field name -> messages, the shape admin and public forms display. */
 export function fieldErrors(error: z.ZodError): Record<string, string[]> {
   const errors: Record<string, string[]> = {};

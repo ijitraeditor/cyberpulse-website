@@ -75,3 +75,33 @@ export function formatCalendarDate(day: string): string {
     timeZone: "UTC", year: "numeric", month: "short", day: "numeric",
   }).format(new Date(`${day}T00:00:00Z`));
 }
+
+const TALK_ZONES = { eastern: { tz: TZ, label: "ET" }, india: { tz: "Asia/Kolkata", label: "IST" } } as const;
+
+function talkParts(d: Date, tz: string) {
+  const day = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, weekday: "short", month: "short", day: "numeric",
+  }).format(d); // "Wed, Jul 14"
+  const year = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric" }).format(d);
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true,
+  }).format(d).replace(/\u202f/g, " "); // "10:00 AM"
+  return { day, year, time };
+}
+
+function formatIn(start: Date, end: Date | null, tz: string, label: string): string {
+  const a = talkParts(start, tz);
+  const head = `${a.day}, ${a.year} · ${a.time}`;
+  if (!end) return `${head} ${label}`;
+  const b = talkParts(end, tz);
+  const tail = b.day === a.day ? b.time : `${b.day} · ${b.time}`;
+  return `${head} – ${tail} ${label}`;
+}
+
+/** A talk's time in US Eastern (the venue) and India Standard Time, for remote attendees. */
+export function formatTalkTime(start: Date, end: Date | null): { eastern: string; india: string } {
+  return {
+    eastern: formatIn(start, end, TALK_ZONES.eastern.tz, TALK_ZONES.eastern.label),
+    india: formatIn(start, end, TALK_ZONES.india.tz, TALK_ZONES.india.label),
+  };
+}

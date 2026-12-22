@@ -49,6 +49,13 @@ describe("ExploreGrid", () => {
     expect(screen.queryByText("Placeholder photo")).toBeNull();
   });
 
+  it("counts announced keynote speakers once there are any", () => {
+    const { rerender } = render(<ExploreGrid photos={photos()} deadline={deadline} locationLine="X" keynoteCount={1} />);
+    expect(screen.getByText("1 keynote speaker announced")).toBeInTheDocument();
+    rerender(<ExploreGrid photos={photos()} deadline={deadline} locationLine="X" keynoteCount={3} />);
+    expect(screen.getByText("3 keynote speakers announced")).toBeInTheDocument();
+  });
+
   it("says the deadline is to be announced when there is none", () => {
     const { container } = render(<ExploreGrid photos={photos()} deadline={undefined} locationLine="X" />);
     expect(screen.getByText("Deadline to be announced")).toBeInTheDocument();

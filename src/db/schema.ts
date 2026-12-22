@@ -66,6 +66,22 @@ export const committeeMembers = mysqlTable("committee_members", {
   sortOrder: int("sort_order").notNull().default(0),
 });
 
+export const keynotes = mysqlTable("keynotes", {
+  id: serial("id").primaryKey(),
+  edition: edition(),
+  name: varchar("name", { length: 160 }).notNull(),
+  affiliation: varchar("affiliation", { length: 255 }).notNull(),
+  talkTitle: varchar("talk_title", { length: 255 }).notNull(),
+  // UTC; null while the time is still to be announced.
+  startsAt: datetime("starts_at"),
+  endsAt: datetime("ends_at"),
+  bio: text("bio"),
+  abstract: text("abstract"),
+  photoPath: varchar("photo_path", { length: 255 }),
+  photoAlt: varchar("photo_alt", { length: 255 }),
+  sortOrder: int("sort_order").notNull().default(0),
+});
+
 export const sponsorTiers = mysqlTable("sponsor_tiers", {
   id: serial("id").primaryKey(),
   edition: edition(),
@@ -112,6 +128,7 @@ export type Settings = typeof settings.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type ImportantDate = typeof importantDates.$inferSelect;
 export type CommitteeMember = typeof committeeMembers.$inferSelect;
+export type Keynote = typeof keynotes.$inferSelect;
 export type SponsorTier = typeof sponsorTiers.$inferSelect;
 export type Sponsor = typeof sponsors.$inferSelect;
 export type ContactMessage = typeof contactMessages.$inferSelect;
