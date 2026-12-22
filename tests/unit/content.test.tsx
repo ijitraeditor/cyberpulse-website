@@ -54,6 +54,13 @@ describe("ComingSoon", () => {
 });
 
 describe("CfpContent", () => {
+  it("states the page limit and the extra-page option", () => {
+    render(<CfpContent ieeeStatusText="IEEE technical co-sponsorship requested" dates={[]} />);
+    expect(screen.getByText(/up to 6 pages/i)).toBeInTheDocument();
+    expect(screen.getByText(/up to 2 additional pages/i)).toHaveTextContent(/fee per extra page/i);
+    expect(screen.queryByText(/Page limits: to be announced/)).toBeNull();
+  });
+
   const props = {
     ieeeStatusText: "IEEE technical co-sponsorship requested",
     dates: [date(1, "Paper submission", "2027-03-15")],

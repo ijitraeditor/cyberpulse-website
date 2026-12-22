@@ -110,7 +110,13 @@ export function CfpContent({
         </li>
       </ul>
       {/* ORGANIZER: review */}
-      <p className={p}>Page limits: to be announced.</p>
+      <p className={p}>
+        Papers may be up to 6 pages in the IEEE conference format.
+      </p>
+      <p className={p}>
+        You may add up to 2 additional pages (8 pages in total), with a fee per extra page. The fee
+        is announced with the registration fees.
+      </p>
 
       <H2>Credits for industry presenters</H2>
       {/* ORGANIZER: review */}
