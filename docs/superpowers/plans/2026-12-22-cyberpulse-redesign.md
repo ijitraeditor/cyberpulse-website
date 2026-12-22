@@ -99,7 +99,7 @@
 - Test: `tests/db/photos.test.ts`, `tests/unit/photos-admin.test.tsx`
 
 **Interfaces:**
-- Consumes: Task 1 registry; `saveImage`, `deleteImage` and `UploadError` (`src/lib/uploads.ts`); `ImageField`; `requireRole`; `withFormGuard` (look up its name in `src/lib/form-guard.ts`); `activeEdition()`.
+- Consumes: Task 1 registry; `saveImage`, `deleteImage` and `UploadError` (`src/lib/uploads.ts`); `ImageField`; `requireRole`; `guardForm` (`src/lib/form-guard.ts`); `activeEdition()`.
 - Produces:
   - **Table `site_photos`:** `edition int`, `slot varchar(40)`, `path varchar(255) not null`, `alt varchar(255) not null`, `updatedAt timestamp`, with primary key `(edition, slot)`.
   - `type ResolvedPhoto = { src: string; alt: string; isPlaceholder: boolean }`
