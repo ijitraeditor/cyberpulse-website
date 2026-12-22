@@ -49,6 +49,8 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
     if (to) {
       await sendMail({
         to,
+        // Validated by contactSchema, which rejects line breaks in an address.
+        replyTo: email,
         subject: `Contact form: ${subject}`,
         text: `From: ${name} <${email}>\nSubject: ${subject}\n\n${message}`,
       });

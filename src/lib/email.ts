@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 
-export type Mail = { to: string; subject: string; text: string; html?: string };
+export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
 
 /**
  * Sends through the SMTP_* environment variables. Under test, or without

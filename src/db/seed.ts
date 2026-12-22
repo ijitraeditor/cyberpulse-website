@@ -1,11 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { fileURLToPath } from "node:url";
 import { db, pool } from "./index";
+import { activeEdition } from "../lib/edition";
 import { hashPassword } from "../lib/passwords";
 import { importantDates, settings, sponsorTiers, users } from "./schema";
 import { DEFAULT_BENEFITS, SPONSOR_TIERS } from "../lib/sponsors";
 
-const EDITION = Number(process.env.ACTIVE_EDITION ?? 2027);
+const EDITION = activeEdition();
 
 const DATES: { label: string; date: string }[] = [
   { label: "Paper submission", date: "2027-03-15" },

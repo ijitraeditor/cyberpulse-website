@@ -58,9 +58,16 @@ describe("submitContact", () => {
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "organizer@example.test",
+        replyTo: "ada@example.test",
         text: expect.stringContaining("ada@example.test"),
       }),
     );
+  });
+
+  it("rejects an email that would inject a header", async () => {
+    const result = await submitContact(form({ email: "ada@example.test\r\nBcc: x@evil.test" }));
+    expect(result.ok).toBe(false);
+    expect(sendMail).not.toHaveBeenCalled();
   });
 
   it("pretends to succeed for a filled honeypot, storing and sending nothing", async () => {
