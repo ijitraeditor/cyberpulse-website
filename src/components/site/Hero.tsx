@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Settings } from "@/db/schema";
+import { CONFERENCE_NAME } from "@/lib/brand";
 import { formatDateRange } from "@/lib/time";
 import { Countdown } from "./Countdown";
 import { PulseLine } from "./PulseLine";
@@ -27,7 +28,7 @@ export function Hero({ settings }: { settings: Settings }) {
             for connected systems.
           </h1>
           <p className="text-lg text-slate-200">
-            International Conference on Cybersecurity, AI, and Cyber-Physical Systems
+            {CONFERENCE_NAME}
           </p>
           <p className="mt-2 font-mono text-sm text-[#B4C6DA]">
             Where Intelligent Defense Meets Connected Systems

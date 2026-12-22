@@ -22,7 +22,8 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "CyberPulse 2027",
-  description: "CyberPulse 2027 conference",
+  description:
+    "CyberPulse 2027, the International Conference on Cybersecurity, AI, Cloud, and Cyber-Physical Systems.",
   // Staging only. Read at build time for prerendered pages, like robots.ts.
   ...(process.env.SITE_NOINDEX === "true" && { robots: { index: false, follow: false } }),
 };

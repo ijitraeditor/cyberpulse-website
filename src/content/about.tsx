@@ -1,3 +1,4 @@
+import { CONFERENCE_NAME, TAGLINE } from "@/lib/brand";
 import { h2, p, ul } from "./styles";
 
 export function AboutContent() {
@@ -5,8 +6,7 @@ export function AboutContent() {
     <>
       {/* ORGANIZER: review */}
       <p className={`${p} text-lg`}>
-        CyberPulse 2027 is the inaugural International Conference on Cybersecurity, AI, and
-        Cyber-Physical Systems. Where Intelligent Defense Meets Connected Systems.
+        CyberPulse 2027 is the inaugural {CONFERENCE_NAME}. {TAGLINE}.
       </p>
 
       <h2 className={h2}>Mission</h2>

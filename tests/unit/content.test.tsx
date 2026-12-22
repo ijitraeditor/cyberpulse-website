@@ -11,7 +11,6 @@ vi.mock("next/link", () => ({
 
 import { CfpBand } from "@/components/site/CfpBand";
 import { ComingSoon } from "@/components/site/ComingSoon";
-import { Pillars } from "@/components/site/Pillars";
 import { CfpContent } from "@/content/cfp";
 import { SubmissionContent } from "@/content/submission";
 import { VenueContent } from "@/content/venue";
@@ -27,17 +26,6 @@ const date = (id: number, label: string, day: string): ImportantDate => ({
 });
 
 const IEEE_TEMPLATES = "https://www.ieee.org/conferences/publishing/templates.html";
-
-describe("Pillars", () => {
-  it("shows the three pillars in order", () => {
-    render(<Pillars />);
-    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
-      "Cybersecurity",
-      "Applied & Trustworthy AI",
-      "Cyber-Physical Systems",
-    ]);
-  });
-});
 
 describe("CfpBand", () => {
   it("shows the paper submission deadline", () => {

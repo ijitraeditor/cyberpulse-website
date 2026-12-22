@@ -14,7 +14,7 @@ import { listSponsors } from "@/db/queries/sponsors";
 export const metadata: Metadata = {
   title: "Home · CyberPulse 2027",
   description:
-    "CyberPulse 2027: a hybrid international conference on cybersecurity, AI and cyber-physical systems, July 2027.",
+    "CyberPulse 2027: a hybrid international conference on cybersecurity, AI, cloud and cyber-physical systems, July 2027.",
 };
 
 async function HomeHero() {
