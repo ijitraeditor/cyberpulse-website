@@ -63,3 +63,15 @@ export function utcToNyWall(d: Date | null | undefined): string {
   const g = (t: string) => f.find((p) => p.type === t)!.value;
   return `${g("year")}-${g("month")}-${g("day")}T${g("hour")}:${g("minute")}`;
 }
+
+/** The calendar day in New York as "YYYY-MM-DD", comparable with DATE columns. */
+export function todayInNewYork(now: Date = new Date()): string {
+  return utcToNyWall(now).slice(0, 10);
+}
+
+/** "2027-03-15" -> "Mar 15, 2027". A calendar date: formatted in UTC so it never shifts a day. */
+export function formatCalendarDate(day: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC", year: "numeric", month: "short", day: "numeric",
+  }).format(new Date(`${day}T00:00:00Z`));
+}

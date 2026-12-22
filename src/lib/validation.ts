@@ -27,3 +27,14 @@ export const settingsSchema = z
   );
 
 export type SettingsInput = z.infer<typeof settingsSchema>;
+
+export const importantDateSchema = z.object({
+  label: z.string().trim().min(1, "Label is required").max(160, "Use 160 characters or fewer"),
+  // MySQL DATE starts at year 1000.
+  date: z.iso
+    .date("Enter a valid date")
+    .refine((d) => d >= "1000-01-01", "Enter a valid date"),
+  extended: z.boolean(),
+});
+
+export type ImportantDateInput = z.infer<typeof importantDateSchema>;

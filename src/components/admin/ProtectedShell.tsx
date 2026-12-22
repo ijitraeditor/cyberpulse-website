@@ -15,7 +15,7 @@ export async function ProtectedShell({ children }: { children: React.ReactNode }
         Skip to content
       </a>
       <AdminNav role={session.user.role} name={session.user.name ?? ""} />
-      <main id="main" className="flex-1 p-6">
+      <main id="main" tabIndex={-1} className="flex-1 p-6">
         {children}
       </main>
     </div>
