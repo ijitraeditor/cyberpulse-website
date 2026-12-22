@@ -124,4 +124,10 @@ describe("findPaperDeadline", () => {
     expect(findPaperDeadline([{ ...deadline, label: "Paper submission (extended)" }])?.date).toBe("2027-03-15");
     expect(findPaperDeadline([{ ...deadline, label: "Early Bird ends" }])).toBeUndefined();
   });
+  it("uses the extended deadline when the original is kept too", () => {
+    const original = { ...deadline, id: 1, label: "Paper submission", date: "2027-03-15" };
+    const extended = { ...deadline, id: 2, label: "Paper submission (extended)", date: "2027-03-29", extended: true };
+    expect(findPaperDeadline([original, extended])?.date).toBe("2027-03-29");
+    expect(findPaperDeadline([extended, original])?.date).toBe("2027-03-29");
+  });
 });
