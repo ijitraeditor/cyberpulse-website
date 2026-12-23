@@ -1,5 +1,5 @@
 CREATE TABLE `papers` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`edition` int NOT NULL DEFAULT 2027,
 	`paper_id` varchar(40) NOT NULL,
 	`title` varchar(500) NOT NULL,
@@ -48,7 +48,7 @@ CREATE TABLE `registration_prices` (
 );
 --> statement-breakpoint
 CREATE TABLE `registrations` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`edition` int NOT NULL DEFAULT 2027,
 	`reg_no` varchar(20),
 	`status` enum('pending','paid','paid_offline','partially_refunded','refunded','cancelled') NOT NULL DEFAULT 'pending',
@@ -88,7 +88,7 @@ CREATE TABLE `registrations` (
 );
 --> statement-breakpoint
 CREATE TABLE `visa_requests` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`registration_id` int NOT NULL,
 	`passport_name` varchar(160) NOT NULL,
 	`nationality` varchar(120) NOT NULL,

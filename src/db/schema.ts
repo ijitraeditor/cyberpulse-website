@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   char,
   date,
@@ -7,7 +8,6 @@ import {
   mysqlEnum,
   mysqlTable,
   primaryKey,
-  serial,
   text,
   timestamp,
   unique,
@@ -17,10 +17,12 @@ import { CATEGORIES, MODES, PERIODS } from "../lib/pricing";
 
 // All datetimes/timestamps are stored in UTC; display conversion happens in the UI.
 const ACTIVE_EDITION = 2027;
+/** Auto-increment id. Not serial(): MariaDB (Hostinger) rejects "serial AUTO_INCREMENT". */
+const id = () => bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey();
 const edition = () => int("edition").notNull().default(ACTIVE_EDITION);
 
 export const users = mysqlTable("users", {
-  id: serial("id").primaryKey(),
+  id: id(),
   name: varchar("name", { length: 120 }).notNull(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   passwordHash: varchar("password_hash", { length: 255 }).notNull(),
@@ -46,7 +48,7 @@ export const settings = mysqlTable("settings", {
 });
 
 export const importantDates = mysqlTable("important_dates", {
-  id: serial("id").primaryKey(),
+  id: id(),
   edition: edition(),
   label: varchar("label", { length: 160 }).notNull(),
   date: date("date", { mode: "string" }).notNull(),
@@ -55,7 +57,7 @@ export const importantDates = mysqlTable("important_dates", {
 });
 
 export const committeeMembers = mysqlTable("committee_members", {
-  id: serial("id").primaryKey(),
+  id: id(),
   edition: edition(),
   group: mysqlEnum("group", [
     "general_chair",
@@ -75,7 +77,7 @@ export const committeeMembers = mysqlTable("committee_members", {
 });
 
 export const keynotes = mysqlTable("keynotes", {
-  id: serial("id").primaryKey(),
+  id: id(),
   edition: edition(),
   name: varchar("name", { length: 160 }).notNull(),
   affiliation: varchar("affiliation", { length: 255 }).notNull(),
@@ -91,7 +93,7 @@ export const keynotes = mysqlTable("keynotes", {
 });
 
 export const sponsorTiers = mysqlTable("sponsor_tiers", {
-  id: serial("id").primaryKey(),
+  id: id(),
   edition: edition(),
   name: mysqlEnum("name", ["platinum", "gold", "silver"]).notNull(),
   benefits: text("benefits").notNull(),
@@ -99,7 +101,7 @@ export const sponsorTiers = mysqlTable("sponsor_tiers", {
 });
 
 export const sponsors = mysqlTable("sponsors", {
-  id: serial("id").primaryKey(),
+  id: id(),
   edition: edition(),
   tier: mysqlEnum("tier", ["platinum", "gold", "silver"]).notNull(),
   name: varchar("name", { length: 160 }).notNull(),
@@ -110,7 +112,7 @@ export const sponsors = mysqlTable("sponsors", {
 });
 
 export const contactMessages = mysqlTable("contact_messages", {
-  id: serial("id").primaryKey(),
+  id: id(),
   name: varchar("name", { length: 160 }).notNull(),
   email: varchar("email", { length: 255 }).notNull(),
   subject: varchar("subject", { length: 200 }).notNull(),
@@ -160,7 +162,7 @@ export const registrationConfig = mysqlTable("registration_config", {
 export const papers = mysqlTable(
   "papers",
   {
-    id: serial("id").primaryKey(),
+    id: id(),
     edition: edition(),
     paperId: varchar("paper_id", { length: 40 }).notNull(),
     title: varchar("title", { length: 500 }).notNull(),
@@ -181,7 +183,7 @@ export const REGISTRATION_STATUSES = [
 ] as const;
 
 export const registrations = mysqlTable("registrations", {
-  id: serial("id").primaryKey(),
+  id: id(),
   edition: edition(),
   // Set from the id right after insert (CP27-0001); unique once set.
   regNo: varchar("reg_no", { length: 20 }).unique(),
@@ -229,7 +231,7 @@ export const registrationPapers = mysqlTable(
 );
 
 export const visaRequests = mysqlTable("visa_requests", {
-  id: serial("id").primaryKey(),
+  id: id(),
   registrationId: int("registration_id").notNull().unique(),
   passportName: varchar("passport_name", { length: 160 }).notNull(),
   nationality: varchar("nationality", { length: 120 }).notNull(),

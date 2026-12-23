@@ -1,5 +1,5 @@
 CREATE TABLE `committee_members` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`edition` int NOT NULL DEFAULT 2027,
 	`group` enum('general_chair','tpc_chair','organizing','advisory') NOT NULL,
 	`name` varchar(160) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE `committee_members` (
 );
 --> statement-breakpoint
 CREATE TABLE `contact_messages` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`name` varchar(160) NOT NULL,
 	`email` varchar(255) NOT NULL,
 	`subject` varchar(200) NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE `contact_messages` (
 );
 --> statement-breakpoint
 CREATE TABLE `important_dates` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`edition` int NOT NULL DEFAULT 2027,
 	`label` varchar(160) NOT NULL,
 	`date` date NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE `settings` (
 );
 --> statement-breakpoint
 CREATE TABLE `sponsor_tiers` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`edition` int NOT NULL DEFAULT 2027,
 	`name` enum('platinum','gold','silver') NOT NULL,
 	`benefits` text NOT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE `sponsor_tiers` (
 );
 --> statement-breakpoint
 CREATE TABLE `sponsors` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`edition` int NOT NULL DEFAULT 2027,
 	`tier` enum('platinum','gold','silver') NOT NULL,
 	`name` varchar(160) NOT NULL,
@@ -68,7 +68,7 @@ CREATE TABLE `sponsors` (
 );
 --> statement-breakpoint
 CREATE TABLE `users` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`name` varchar(120) NOT NULL,
 	`email` varchar(255) NOT NULL,
 	`password_hash` varchar(255) NOT NULL,

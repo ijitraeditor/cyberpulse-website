@@ -1,5 +1,5 @@
 CREATE TABLE `keynotes` (
-	`id` serial AUTO_INCREMENT NOT NULL,
+	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`edition` int NOT NULL DEFAULT 2027,
 	`name` varchar(160) NOT NULL,
 	`affiliation` varchar(255) NOT NULL,
