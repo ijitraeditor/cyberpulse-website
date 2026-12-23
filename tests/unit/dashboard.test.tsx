@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   countUnreadMessages: vi.fn(),
   listDatesUncached: vi.fn(),
   getSettingsStrict: vi.fn(),
+  registrationStats: vi.fn(),
 }));
 vi.mock("@/lib/auth-guard", () => ({ requireRole: m.requireRole }));
 vi.mock("@/db/queries/committee", () => ({ countCommitteeMembers: m.countCommitteeMembers }));
@@ -15,6 +16,7 @@ vi.mock("@/db/queries/sponsors", () => ({ countSponsors: m.countSponsors }));
 vi.mock("@/db/queries/messages", () => ({ countUnreadMessages: m.countUnreadMessages }));
 vi.mock("@/db/queries/dates", () => ({ listDatesUncached: m.listDatesUncached }));
 vi.mock("@/db/queries/settings", () => ({ getSettingsStrict: m.getSettingsStrict }));
+vi.mock("@/db/queries/registrations", () => ({ registrationStats: m.registrationStats }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
@@ -30,6 +32,10 @@ beforeEach(() => {
   m.countSponsors.mockReset().mockResolvedValue(3);
   m.countUnreadMessages.mockReset().mockResolvedValue(5);
   m.getSettingsStrict.mockReset().mockResolvedValue(complete);
+  m.registrationStats.mockReset().mockResolvedValue({
+    byStatus: { pending: 2, paid: 4, paid_offline: 1, partially_refunded: 1, refunded: 0, cancelled: 3 },
+    byCategory: {}, byMode: {}, revenueCents: 315000,
+  });
   m.listDatesUncached.mockReset().mockResolvedValue([
     { id: 1, label: "Long gone", date: "2000-01-01", extended: false },
     { id: 2, label: "Paper submission", date: "2999-03-15", extended: false },
@@ -69,6 +75,21 @@ describe("Dashboard", () => {
     expect(screen.queryByText(/Settings incomplete/)).toBeNull();
     expect(m.countUnreadMessages).not.toHaveBeenCalled();
     expect(m.getSettingsStrict).not.toHaveBeenCalled();
+  });
+
+  it("shows an admin registration counts and net revenue", async () => {
+    render(await Dashboard());
+    expect(stat("Paid registrations")).toHaveTextContent("6");
+    expect(stat("Pending payments")).toHaveTextContent("2");
+    expect(stat("Revenue (net)")).toHaveTextContent("$3,150");
+    expect(screen.getByRole("link", { name: "Pending payments" })).toHaveAttribute("href", "/admin/registrations?status=pending");
+  });
+
+  it("does not read registrations for an editor", async () => {
+    m.requireRole.mockResolvedValue({ id: "2", role: "editor" });
+    render(await Dashboard());
+    expect(screen.queryByText("Revenue (net)")).toBeNull();
+    expect(m.registrationStats).not.toHaveBeenCalled();
   });
 
   it("says when no date is upcoming", async () => {

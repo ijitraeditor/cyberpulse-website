@@ -2,9 +2,11 @@ import Link from "next/link";
 import { countCommitteeMembers } from "@/db/queries/committee";
 import { listDatesUncached } from "@/db/queries/dates";
 import { countUnreadMessages } from "@/db/queries/messages";
+import { registrationStats } from "@/db/queries/registrations";
 import { getSettingsStrict } from "@/db/queries/settings";
 import { countSponsors } from "@/db/queries/sponsors";
 import { requireRole } from "@/lib/auth-guard";
+import { formatUsd } from "@/lib/pricing";
 import { formatCalendarDate, todayInNewYork } from "@/lib/time";
 import { getTimelineState } from "@/lib/timeline";
 
@@ -12,12 +14,13 @@ import { getTimelineState } from "@/lib/timeline";
 export async function Dashboard() {
   const { role } = await requireRole("admin", "editor");
   const isAdmin = role === "admin";
-  const [members, sponsorCount, dates, unread, settings] = await Promise.all([
+  const [members, sponsorCount, dates, unread, settings, regs] = await Promise.all([
     countCommitteeMembers(),
     countSponsors(),
     listDatesUncached(),
     isAdmin ? countUnreadMessages() : null,
     isAdmin ? getSettingsStrict() : null,
+    isAdmin ? registrationStats() : null,
   ]);
   const next = getTimelineState(dates, todayInNewYork()).find((d) => d.status === "next");
   const incomplete = settings && (!settings.conferenceStartsAt || !settings.submissionUrl);
@@ -25,6 +28,17 @@ export async function Dashboard() {
     { label: "Committee members", value: members, href: "/admin/committee" },
     { label: "Sponsors", value: sponsorCount, href: "/admin/sponsors" },
     ...(unread === null ? [] : [{ label: "Unread messages", value: unread, href: "/admin/messages" }]),
+    ...(regs === null
+      ? []
+      : [
+          {
+            label: "Paid registrations",
+            value: regs.byStatus.paid + regs.byStatus.paid_offline + regs.byStatus.partially_refunded,
+            href: "/admin/registrations",
+          },
+          { label: "Pending payments", value: regs.byStatus.pending, href: "/admin/registrations?status=pending" },
+          { label: "Revenue (net)", value: formatUsd(regs.revenueCents), href: "/admin/registrations" },
+        ]),
   ];
 
   return (
