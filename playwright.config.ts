@@ -15,7 +15,13 @@ export default defineConfig({
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   use: { baseURL },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
+  webServer: [
+    {
+      command: "tsx tests/e2e/fake-paypal-server.ts",
+      url: "http://localhost:3401/health",
+      reuseExistingServer: false,
+    },
+    {
     // Seed before building: pages are prerendered from the database.
     command: "tsx tests/e2e/seed.ts && npm run build && npm start -- -p 3400",
     url: `${baseURL}/api/health`,
@@ -28,6 +34,16 @@ export default defineConfig({
       SITE_NOINDEX: "",
       SEED_ADMIN_EMAIL: "admin@example.test",
       SEED_ADMIN_PASSWORD: "test-password-123",
+      PAYPAL_API_BASE: "http://localhost:3401",
+      PAYPAL_ENV: "sandbox",
+      PAYPAL_CLIENT_ID: "test",
+      PAYPAL_CLIENT_SECRET: "test",
+      PAYPAL_WEBHOOK_ID: "test",
+      // Empty: the form shows bank transfer only, since the real PayPal buttons need paypal.com.
+      NEXT_PUBLIC_PAYPAL_CLIENT_ID: "",
+      ORGANIZER_NOTIFY_EMAIL: "",
+      SMTP_HOST: "",
     },
-  },
+    },
+  ],
 });

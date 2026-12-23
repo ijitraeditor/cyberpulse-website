@@ -58,6 +58,10 @@ needed after editing. Variables (see `.env.example`):
 | `UPLOAD_DIR` | absolute path **outside** the deploy folder (see section 5) |
 | `SMTP_*`, `MAIL_FROM`, `ORGANIZER_NOTIFY_EMAIL` | per `.env.example` |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | only for the first seed; remove afterwards |
+| `PAYPAL_ENV` | `sandbox` on staging; `live` only on production |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | from the PayPal REST app (see `docs/paypal-setup.md`); type the Secret here, never in chat or git |
+| `PAYPAL_WEBHOOK_ID` | the id PayPal shows for the webhook `https://<domain>/api/paypal/webhook` |
+| `NEXT_PUBLIC_PAYPAL_CLIENT_ID` | same value as `PAYPAL_CLIENT_ID`; read at **build** time, so rebuild after changing it |
 
 Do not commit a `.env` file; the server uses real environment variables.
 

@@ -1,5 +1,6 @@
 /** Resets and seeds the TEST database before the e2e build (see playwright.config.ts). */
-import { pool } from "@/db";
+import { db, pool } from "@/db";
+import { registrationConfig } from "@/db/schema";
 import { seed } from "@/db/seed";
 import { assertTestDatabase } from "../db/guard";
 import { resetDb } from "../db/helpers";
@@ -12,6 +13,8 @@ async function main() {
   assertTestDatabase(process.env.TEST_DATABASE_URL);
   await resetDb();
   await seed(); // settings row with a null start date
+  // Registration opens in April 2027; open it now so the form can be tested.
+  await db.update(registrationConfig).set({ opensAt: new Date("2026-01-01T00:00:00Z") });
 }
 
 main()
