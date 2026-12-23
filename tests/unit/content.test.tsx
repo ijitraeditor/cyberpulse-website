@@ -61,6 +61,16 @@ describe("CfpContent", () => {
     expect(screen.queryByText(/Page limits: to be announced/)).toBeNull();
   });
 
+  it("acknowledges Microsoft CMT, as CMT's free service requires", () => {
+    render(<CfpContent ieeeStatusText="IEEE technical co-sponsorship requested" dates={[]} />);
+    expect(screen.getByRole("heading", { name: "Acknowledgment" })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "The Microsoft CMT service was used for managing the peer-reviewing process for this conference. This service was provided for free by Microsoft and they bore all expenses, including costs for Azure cloud services as well as for software development and support.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   const props = {
     ieeeStatusText: "IEEE technical co-sponsorship requested",
     dates: [date(1, "Paper submission", "2027-03-15")],

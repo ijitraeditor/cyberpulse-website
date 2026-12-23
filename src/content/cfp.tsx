@@ -10,6 +10,7 @@ export const CFP_TOC = [
   "Paper format",
   "Credits for industry presenters",
   "Key dates",
+  "Acknowledgment",
 ];
 
 export const IEEE_TEMPLATES_URL = "https://www.ieee.org/conferences/publishing/templates.html";
@@ -142,6 +143,13 @@ export function CfpContent({
           ))}
         </ul>
       )}
+
+      <H2>Acknowledgment</H2>
+      <p className={p}>
+        The Microsoft CMT service was used for managing the peer-reviewing process for this conference. This service was
+        provided for free by Microsoft and they bore all expenses, including costs for Azure cloud services as well as for
+        software development and support.
+      </p>
     </>
   );
 }
