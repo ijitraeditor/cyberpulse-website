@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:hostinger": "drizzle-kit migrate && if [ -n \"$SEED_ADMIN_EMAIL\" ]; then tsx src/db/seed.ts; fi && next build",
+    "build:hostinger": "tsx src/db/migrate.ts && if [ -n \"$SEED_ADMIN_EMAIL\" ]; then tsx src/db/seed.ts; fi && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --dir tests/unit",
@@ -15,7 +15,7 @@
     "db:migrate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs migrate",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
     "typecheck": "tsc --noEmit",
-    "db:migrate:prod": "drizzle-kit migrate",
+    "db:migrate:prod": "tsx src/db/migrate.ts",
     "db:seed:prod": "tsx src/db/seed.ts"
   },
   "dependencies": {
