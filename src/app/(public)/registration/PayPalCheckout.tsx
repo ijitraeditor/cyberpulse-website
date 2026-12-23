@@ -45,15 +45,20 @@ export function PayPalCheckout({
           pending.current = { regNo: body.regNo, token: body.token };
           return body.orderId as string;
         }}
-        onApprove={async (data) => {
+        onApprove={async (data, actions) => {
           const res = await fetch("/api/paypal/capture-order", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ orderId: data.orderID }),
           });
           const body = await res.json().catch(() => ({}));
-          if (res.ok && pending.current) onDone(body.regNo, pending.current.token);
-          else onFail({ message: body.message ?? "We could not confirm your payment. Please contact us before paying again." });
+          if (res.ok && pending.current) return onDone(body.regNo, pending.current.token);
+          if (body.restart) {
+            // A declined card: show the message and reopen PayPal so another source can be picked.
+            onFail({ message: body.message });
+            return actions.restart();
+          }
+          onFail({ message: body.message ?? "We could not confirm your payment. Please contact us before paying again." });
         }}
         onError={() => {
           if (refused.current) return;

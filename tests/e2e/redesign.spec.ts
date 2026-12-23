@@ -10,6 +10,8 @@ for (const width of [320, 1440]) {
     for (const route of routes) {
       test(`${route}: one h1, no sideways scroll, alt on every image`, async ({ page }) => {
         await page.goto(route);
+        // Wait for streamed sections (e.g. the fee table) so their width is measured too.
+        await page.waitForLoadState("networkidle");
         await expect(page.locator("h1")).toHaveCount(1);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);

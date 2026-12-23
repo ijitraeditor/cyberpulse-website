@@ -11,7 +11,8 @@ import type { PayPalClient } from "@/lib/paypal";
 import { CATEGORY_LABELS, formatUsd, getPrice, registrationState } from "@/lib/pricing";
 import { renderReceipt, type ReceiptPaper } from "./receipt";
 import { registrationSchema } from "./schema";
-import { newAccessToken, tokenMatches } from "./token";
+import { siteUrl } from "@/lib/site-url";
+import { emailToken, emailTokenMatches, newAccessToken, tokenMatches } from "./token";
 
 export type Fail = { ok: false; errors?: Record<string, string[]>; message?: string };
 export type PaymentMethod = "paypal" | "bank_transfer";
@@ -153,6 +154,13 @@ export async function startPaypalCheckout(
   }
 }
 
+/** The confirmation page link for emails, or null when AUTH_SECRET is not set. */
+export function confirmationLink(reg: Registration): string | null {
+  const t = emailToken(reg.id, reg.accessTokenHash);
+  if (!t || !reg.regNo) return null;
+  return `${siteUrl()}/registration/confirmation?reg=${encodeURIComponent(reg.regNo)}&t=${t}`;
+}
+
 async function appendNote(id: number, note: string): Promise<void> {
   const current = await findById(id);
   const next = current?.reviewNote ? `${current.reviewNote}; ${note}` : note;
@@ -199,7 +207,7 @@ export async function markPaid(
 async function sendPaidEmails(reg: Registration, linked: ReceiptPaper[]): Promise<void> {
   try {
     const settings = await getSettingsStrict();
-    await sendMail({ to: reg.email, ...renderReceipt(reg, linked, settings) });
+    await sendMail({ to: reg.email, ...renderReceipt(reg, linked, settings, confirmationLink(reg)) });
     const organizer = process.env.ORGANIZER_NOTIFY_EMAIL;
     if (organizer) {
       await sendMail({
@@ -236,6 +244,13 @@ export async function completePaypalCheckout(
   }
 
   const capture = await paypal.captureOrder(orderId);
+  if (capture.status === "PENDING") {
+    // eCheck or a PayPal review: the money moves later and the webhook records it.
+    return {
+      ok: false,
+      message: `PayPal is still processing your payment. Please do not pay again: we will email your receipt when it completes. Your reference is ${regNo}.`,
+    };
+  }
   if (capture.status !== "COMPLETED") {
     return { ok: false, message: "The payment was not completed. You have not been charged." };
   }
@@ -258,7 +273,8 @@ export async function getRegistrationForToken(
 ): Promise<(Registration & { papers: ReceiptPaper[] }) | null> {
   if (typeof regNo !== "string" || typeof token !== "string" || !token || regNo.length > 20) return null;
   const [reg] = await db.select().from(registrations).where(eq(registrations.regNo, regNo));
-  if (!reg || !tokenMatches(token, reg.accessTokenHash)) return null;
+  if (!reg) return null;
+  if (!tokenMatches(token, reg.accessTokenHash) && !emailTokenMatches(token, reg.id, reg.accessTokenHash)) return null;
   return { ...reg, papers: await papersFor(reg.id) };
 }
 

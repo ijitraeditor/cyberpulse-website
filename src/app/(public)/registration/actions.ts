@@ -10,7 +10,7 @@ import { formatUsd } from "@/lib/pricing";
 import { rateLimit } from "@/lib/rate-limit";
 import { HONEYPOT, registrationAllowed, TOO_MANY } from "@/lib/registration/guard";
 import { renderBankInstructions } from "@/lib/registration/receipt";
-import { createRegistration, papersFor, type Fail } from "@/lib/registration/service";
+import { confirmationLink, createRegistration, papersFor, type Fail } from "@/lib/registration/service";
 
 /** Public: tells the form the title of an accepted paper. */
 export async function lookupPaper(paperId: string): Promise<{ ok: true; title: string } | { ok: false; message: string }> {
@@ -39,7 +39,7 @@ export async function registerByBankTransfer(
   const reg = created.registration;
   try {
     const [settings, linked] = await Promise.all([getSettingsStrict(), papersFor(reg.id)]);
-    await sendMail({ to: reg.email, ...renderBankInstructions(reg, linked, settings) });
+    await sendMail({ to: reg.email, ...renderBankInstructions(reg, linked, settings, confirmationLink(reg)) });
     const organizer = process.env.ORGANIZER_NOTIFY_EMAIL;
     if (organizer) {
       await sendMail({

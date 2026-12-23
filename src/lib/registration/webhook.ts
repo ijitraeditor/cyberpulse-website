@@ -1,12 +1,17 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { paymentEvents, registrations, type Registration } from "@/db/schema";
-import { paypalToCents } from "@/lib/paypal";
-import { flagPaymentMismatch, markPaid, refundStatus } from "./service";
+import { paypalClient, paypalToCents, type PayPalClient } from "@/lib/paypal";
+import { completePaypalCheckout, flagPaymentMismatch, markPaid, refundStatus } from "./service";
 
 export type WebhookEvent = { id: string; event_type: string; resource: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-const HANDLED = new Set(["PAYMENT.CAPTURE.COMPLETED", "PAYMENT.CAPTURE.REFUNDED", "PAYMENT.CAPTURE.DENIED"]);
+const HANDLED = new Set([
+  "CHECKOUT.ORDER.APPROVED",
+  "PAYMENT.CAPTURE.COMPLETED",
+  "PAYMENT.CAPTURE.REFUNDED",
+  "PAYMENT.CAPTURE.DENIED",
+]);
 
 function cents(value: unknown): number | null {
   try {
@@ -44,6 +49,7 @@ function captureIdFromRefund(resource: WebhookEvent["resource"]): string | null 
 export async function applyWebhookEvent(
   event: WebhookEvent,
   now: Date = new Date(),
+  paypal?: PayPalClient,
 ): Promise<"duplicate" | "ignored" | "applied"> {
   if (!event || typeof event.id !== "string" || !event.id) return "ignored";
   try {
@@ -62,7 +68,24 @@ export async function applyWebhookEvent(
     throw error;
   }
   if (!HANDLED.has(event.event_type)) return "ignored";
+  try {
+    return await apply(event, now, paypal);
+  } catch (error) {
+    // Forget the event so PayPal's retry is applied, not skipped as a duplicate.
+    await db.delete(paymentEvents).where(eq(paymentEvents.eventId, event.id.slice(0, 64)));
+    throw error;
+  }
+}
+
+async function apply(event: WebhookEvent, now: Date, paypal?: PayPalClient): Promise<"ignored" | "applied"> {
   const resource = event.resource ?? {};
+
+  if (event.event_type === "CHECKOUT.ORDER.APPROVED") {
+    // The payer approved but their browser never reached our capture call.
+    if (typeof resource.id !== "string" || !resource.id) return "ignored";
+    const result = await completePaypalCheckout(resource.id, paypal ?? paypalClient(), now);
+    return result.ok ? "applied" : "ignored";
+  }
 
   if (event.event_type === "PAYMENT.CAPTURE.COMPLETED") {
     const reg = await byCustomOrOrder(resource);

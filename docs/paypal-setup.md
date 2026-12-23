@@ -34,11 +34,12 @@ PAYPAL_WEBHOOK_ID=<from step 3>
 
 ## 3. Add the webhook
 
-PayPal uses the webhook to tell the site about payments that complete late, refunds, and reversals.
+PayPal uses the webhook to tell the site about payments that complete late, refunds, and declined payments.
 
 1. On the same app page, scroll to **Webhooks** → **Add Webhook**.
 2. Enter the URL `https://cypulse.org/api/paypal/webhook`. On staging, use the staging domain instead.
-3. Tick these 3 events:
+3. Tick these 4 events:
+   - **Checkout order approved** (finishes a payment when the payer's browser closed too early)
    - **Payment capture completed**
    - **Payment capture denied**
    - **Payment capture refunded**

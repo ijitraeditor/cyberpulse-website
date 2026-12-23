@@ -60,7 +60,21 @@ function footer(settings: Settings): string[] {
   return ["", VENUE, ...(settings.contactEmail ? [`Questions: ${settings.contactEmail}`] : [])];
 }
 
-export function renderReceipt(reg: Registration, papers: ReceiptPaper[], settings: Settings): Omit<Mail, "to"> {
+function linkBlock(link: string | null, needsVisa: boolean): string[] {
+  if (!link) return [];
+  return [
+    "",
+    needsVisa ? "View your registration and request your visa invitation letter:" : "View your registration:",
+    link,
+  ];
+}
+
+export function renderReceipt(
+  reg: Registration,
+  papers: ReceiptPaper[],
+  settings: Settings,
+  link: string | null = null,
+): Omit<Mail, "to"> {
   const payment =
     reg.paymentMethod === "bank_transfer" || !reg.paypalCaptureId
       ? "Payment: Bank transfer"
@@ -72,6 +86,7 @@ export function renderReceipt(reg: Registration, papers: ReceiptPaper[], setting
     `Total paid: ${formatUsd(reg.amountCents)}`,
     ...(reg.paidAt ? [`Date paid: ${formatPaidAt(reg.paidAt)}`] : []),
     payment,
+    ...linkBlock(link, reg.needsVisa),
     "",
     ...payeeBlock(settings),
     ...footer(settings),
@@ -79,7 +94,12 @@ export function renderReceipt(reg: Registration, papers: ReceiptPaper[], setting
   return { subject: `CyberPulse 2027 receipt ${reg.regNo}`, text };
 }
 
-export function renderBankInstructions(reg: Registration, papers: ReceiptPaper[], settings: Settings): Omit<Mail, "to"> {
+export function renderBankInstructions(
+  reg: Registration,
+  papers: ReceiptPaper[],
+  settings: Settings,
+  link: string | null = null,
+): Omit<Mail, "to"> {
   const text = [
     `Your CyberPulse 2027 registration is saved. It is confirmed once your bank transfer arrives.`,
     "",
@@ -88,6 +108,7 @@ export function renderBankInstructions(reg: Registration, papers: ReceiptPaper[]
     "",
     `Quote ${reg.regNo} as the payment reference.`,
     settings.bankTransferDetails ?? "Bank details will be emailed to you by the organizers.",
+    ...linkBlock(link, false),
     "",
     ...payeeBlock(settings),
     ...footer(settings),

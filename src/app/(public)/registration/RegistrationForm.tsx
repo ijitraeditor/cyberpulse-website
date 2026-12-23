@@ -308,7 +308,8 @@ export function RegistrationForm({
         ) : (
           <p className="text-sm text-muted-foreground">Online payment is not available yet.</p>
         )}
-        <Button type="button" variant="outline" disabled={pending} onClick={payByBank}>
+        <Button type="button" variant="outline" disabled={pending} onClick={payByBank}
+          className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left">
           {pending ? "Saving…" : "Paying from India? Register and pay by bank transfer"}
         </Button>
       </div>
