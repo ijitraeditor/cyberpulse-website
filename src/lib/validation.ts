@@ -185,3 +185,17 @@ export const newUserSchema = z.object({
   role: userRoleSchema,
   password: passwordSchema,
 });
+
+const isPastDate = (v: string) => {
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v && d.getTime() < Date.now() && v >= "1900-01-01";
+};
+
+export const visaRequestSchema = z.object({
+  passportName: z.string().trim().min(2, "Enter your name as it appears in your passport").max(160),
+  nationality: z.string().trim().min(2, "Enter your nationality").max(120),
+  passportNumber: z.string().trim().min(3, "Enter your passport number").max(40),
+  dateOfBirth: z.string().trim().refine(isPastDate, "Enter your date of birth"),
+  paperRef: z.preprocess(blankToNull, z.string().trim().max(255).nullable()),
+  embassy: z.string().trim().min(2, "Enter the US embassy or consulate where you will apply").max(255),
+});
