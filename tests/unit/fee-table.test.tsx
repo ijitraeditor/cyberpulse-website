@@ -22,8 +22,8 @@ describe("FeeTable", () => {
     expect(row).toHaveTextContent("$650");
     expect(row).toHaveTextContent("$750");
     expect(table).toHaveTextContent("$1,295");
-    expect(screen.getByText(/Virtual attendance: \$200 less than in person/)).toBeInTheDocument();
-    expect(screen.getByText(/Extra paper: \$200 for each paper after the first/)).toBeInTheDocument();
+    expect(screen.queryByText(/Virtual attendance/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Extra paper:/)).not.toBeInTheDocument();
     expect(screen.getByText(/Extra page: \$100 per page, up to 2 pages per paper/)).toBeInTheDocument();
   });
 

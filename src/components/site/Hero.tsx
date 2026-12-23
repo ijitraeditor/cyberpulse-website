@@ -37,7 +37,7 @@ export function Hero({
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden bg-navy-deep px-4 pb-16 pt-20 text-white sm:px-6 sm:pt-24"
+      className="relative isolate overflow-hidden bg-navy-deep px-4 pb-36 pt-20 text-white sm:px-6 sm:pt-24"
     >
       {/* Decorative: the text carries the meaning, so the photo has empty alt. */}
       <Image src={photo.src} alt="" fill priority sizes="100vw" className="-z-30 object-cover" />

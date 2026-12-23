@@ -1,7 +1,7 @@
 import { CATEGORIES, CATEGORY_LABELS, formatUsd, MAX_EXTRA_PAGES, periodAt, type PricingConfig } from "@/lib/pricing";
 import { formatEventDate } from "@/lib/time";
 
-/** Public fee table: in-person prices, with the virtual discount and extra fees below. */
+/** Public fee table: in-person prices, with the extra page fee below. */
 export function FeeTable({ config, now }: { config: PricingConfig; now: Date }) {
   const current = periodAt(now, config);
   const currentTag = <span className="ml-2 rounded-full bg-sky/15 px-2 py-0.5 text-xs font-semibold text-navy">current</span>;
@@ -36,8 +36,6 @@ export function FeeTable({ config, now }: { config: PricingConfig; now: Date }) 
       </div>
       <ul className="mt-4 space-y-1 text-sm text-ink">
         <li>Prices are for attending in person in Mechanicsburg, PA.</li>
-        <li>Virtual attendance: {formatUsd(config.virtualDiscountCents)} less than in person.</li>
-        <li>Extra paper: {formatUsd(config.extraPaperFeeCents)} for each paper after the first on one registration.</li>
         <li>
           Extra page: {formatUsd(config.extraPageFeeCents)} per page, up to {MAX_EXTRA_PAGES} pages per paper (papers
           over 6 pages).

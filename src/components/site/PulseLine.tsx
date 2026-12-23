@@ -21,7 +21,7 @@ export function PulseLine() {
     <svg
       aria-hidden="true"
       focusable="false"
-      className="pointer-events-none absolute inset-x-0 bottom-8 z-[1] h-[120px] w-full opacity-90"
+      className="pointer-events-none absolute inset-x-0 bottom-3 z-[1] h-[110px] w-full opacity-90"
       viewBox="0 0 1200 120"
       preserveAspectRatio="none"
     >
