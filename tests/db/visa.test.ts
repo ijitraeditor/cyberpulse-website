@@ -69,7 +69,7 @@ describe("submitVisaRequest", () => {
 
   it("refuses a wrong token without saving", async () => {
     const r = await reg();
-    expect((await submitVisaRequest(r.regNo!, "wrong", null, form())).ok).toBe(false);
+    expect((await submitVisaRequest(r.regNo!, "wrong", null, form()))?.ok).toBe(false);
     expect(await db.select().from(visaRequests)).toHaveLength(0);
   });
 
