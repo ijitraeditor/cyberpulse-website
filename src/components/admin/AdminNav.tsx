@@ -12,6 +12,9 @@ export const NAV_ITEMS: Item[] = [
   { href: "/admin/sponsors", label: "Sponsors" },
   { href: "/admin/photos", label: "Photos" },
   { href: "/admin/messages", label: "Messages", adminOnly: true },
+  { href: "/admin/registrations", label: "Registrations", adminOnly: true },
+  { href: "/admin/papers", label: "Papers", adminOnly: true },
+  { href: "/admin/visa", label: "Visa letters", adminOnly: true },
   { href: "/admin/users", label: "Users", adminOnly: true },
   { href: "/admin/settings", label: "Settings", adminOnly: true },
 ];
