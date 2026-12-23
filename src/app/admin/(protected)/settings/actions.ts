@@ -32,6 +32,10 @@ export async function updateSettings(input: unknown): Promise<SettingsResult> {
       submissionUrl: v.submissionUrl ?? null,
       contactEmail: v.contactEmail,
       ieeeStatusText: v.ieeeStatusText,
+      payeeLegalName: v.payeeLegalName ?? null,
+      payeeAddress: v.payeeAddress ?? null,
+      payeeTaxIds: v.payeeTaxIds ?? null,
+      bankTransferDetails: v.bankTransferDetails ?? null,
     })
     .where(eq(settings.id, 1));
   revalidatePublic("settings");
@@ -60,6 +64,10 @@ export async function saveSettings(
       submissionUrl: str("submissionUrl"),
       contactEmail: str("contactEmail"),
       ieeeStatusText: str("ieeeStatusText"),
+      payeeLegalName: str("payeeLegalName"),
+      payeeAddress: str("payeeAddress"),
+      payeeTaxIds: str("payeeTaxIds"),
+      bankTransferDetails: str("bankTransferDetails"),
     }),
   );
 }

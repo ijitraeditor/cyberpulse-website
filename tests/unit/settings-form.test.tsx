@@ -15,6 +15,10 @@ const defaults = {
   submissionUrl: "",
   contactEmail: "",
   ieeeStatusText: "Stored status",
+  payeeLegalName: "",
+  payeeAddress: "",
+  payeeTaxIds: "",
+  bankTransferDetails: "",
 };
 
 describe("SettingsForm", () => {

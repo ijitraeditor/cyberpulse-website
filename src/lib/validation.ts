@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COMMITTEE_GROUPS } from "@/lib/committee";
+import { CATEGORIES, type Category } from "@/lib/pricing";
 import { SPONSOR_TIERS } from "@/lib/sponsors";
 
 const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
@@ -19,6 +20,10 @@ export const settingsSchema = z
     ),
     contactEmail: z.string().trim().email("Enter a valid email address").max(255),
     ieeeStatusText: z.string().trim().min(1, "IEEE status text is required").max(255),
+    payeeLegalName: z.preprocess(blankToNull, z.string().trim().max(255).nullable().optional()),
+    payeeAddress: z.preprocess(blankToNull, z.string().trim().max(1000).nullable().optional()),
+    payeeTaxIds: z.preprocess(blankToNull, z.string().trim().max(255).nullable().optional()),
+    bankTransferDetails: z.preprocess(blankToNull, z.string().trim().max(2000).nullable().optional()),
   })
   .refine(
     (v) =>
@@ -29,6 +34,40 @@ export const settingsSchema = z
   );
 
 export type SettingsInput = z.infer<typeof settingsSchema>;
+
+const wholeDollars = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v),
+  z
+    .number({ error: "Enter a whole dollar amount" })
+    .int("Enter a whole dollar amount")
+    .min(0, "Enter a whole dollar amount")
+    .max(100000, "Enter a whole dollar amount"),
+);
+const pricePair = z.object({ early: wholeDollars, regular: wholeDollars });
+
+/** Admin → Settings → Registration fees. Dollars in; dates are ISO strings (already UTC). */
+export const pricingSchema = z
+  .object({
+    prices: z.object(Object.fromEntries(CATEGORIES.map((c) => [c, pricePair])) as Record<Category, typeof pricePair>),
+    virtualDiscount: wholeDollars,
+    extraPaperFee: wholeDollars,
+    extraPageFee: wholeDollars,
+    opensAt: z.iso.datetime({ error: "Enter a valid date and time" }),
+    earlyBirdEndsAt: z.iso.datetime({ error: "Enter a valid date and time" }),
+    closesAt: z.iso.datetime({ error: "Enter a valid date and time" }),
+    inPersonClosed: z.boolean(),
+    registrationClosed: z.boolean(),
+  })
+  .refine((v) => new Date(v.opensAt) < new Date(v.closesAt), {
+    path: ["closesAt"],
+    message: "Registration must open before it closes",
+  })
+  .refine(
+    (v) => new Date(v.earlyBirdEndsAt) >= new Date(v.opensAt) && new Date(v.earlyBirdEndsAt) <= new Date(v.closesAt),
+    { path: ["earlyBirdEndsAt"], message: "Early Bird must end between opening and closing" },
+  );
+
+export type PricingInput = z.infer<typeof pricingSchema>;
 
 export const importantDateSchema = z.object({
   label: z.string().trim().min(1, "Label is required").max(160, "Use 160 characters or fewer"),
