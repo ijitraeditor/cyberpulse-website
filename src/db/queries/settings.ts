@@ -15,6 +15,10 @@ const FALLBACK: Settings = {
   submissionUrl: null,
   contactEmail: "",
   ieeeStatusText: "IEEE technical co-sponsorship requested",
+  payeeLegalName: null,
+  payeeAddress: null,
+  payeeTaxIds: null,
+  bankTransferDetails: null,
   updatedAt: new Date(0),
 };
 

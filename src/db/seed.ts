@@ -3,7 +3,17 @@ import { fileURLToPath } from "node:url";
 import { db, pool } from "./index";
 import { activeEdition } from "../lib/edition";
 import { hashPassword } from "../lib/passwords";
-import { committeeMembers, importantDates, settings, sponsorTiers, users } from "./schema";
+import {
+  committeeMembers,
+  importantDates,
+  registrationConfig,
+  registrationPrices,
+  settings,
+  sponsorTiers,
+  users,
+} from "./schema";
+import { CATEGORIES, DEFAULT_DATES_NY, DEFAULT_FEES_CENTS, DEFAULT_PRICES_CENTS, PERIODS } from "../lib/pricing";
+import { nyWallToUtc } from "../lib/time";
 import { COMMITTEE_SEED } from "../lib/committee";
 import { DEFAULT_BENEFITS, SPONSOR_TIERS } from "../lib/sponsors";
 
@@ -50,6 +60,36 @@ export async function seed(): Promise<void> {
       await db.insert(sponsorTiers).values({ edition: EDITION, name, benefits: DEFAULT_BENEFITS });
     }
   }
+
+  // Fees: insert missing rows only, so organizer edits stick.
+  await db
+    .insert(registrationPrices)
+    .values(
+      CATEGORIES.flatMap((category) =>
+        PERIODS.map((period) => ({
+          edition: EDITION,
+          category,
+          period,
+          amountCents: DEFAULT_PRICES_CENTS[category][period],
+        })),
+      ),
+    )
+    .onDuplicateKeyUpdate({ set: { edition: EDITION } });
+  const ny = (wall: string) => {
+    const d = nyWallToUtc(wall);
+    if (!d) throw new Error(`Bad default date ${wall}`);
+    return d;
+  };
+  await db
+    .insert(registrationConfig)
+    .values({
+      edition: EDITION,
+      ...DEFAULT_FEES_CENTS,
+      opensAt: ny(DEFAULT_DATES_NY.opensAt),
+      earlyBirdEndsAt: ny(DEFAULT_DATES_NY.earlyBirdEndsAt),
+      closesAt: ny(DEFAULT_DATES_NY.closesAt),
+    })
+    .onDuplicateKeyUpdate({ set: { edition: EDITION } });
 
   // Only for an edition with no committee yet, so organizer edits and deletions stick.
   const anyMember = await db
