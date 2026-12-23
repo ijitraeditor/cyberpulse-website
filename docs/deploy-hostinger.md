@@ -34,7 +34,8 @@ Based on Hostinger's Node.js web app flow (deploy from GitHub or upload an archi
   environment needs `DATABASE_URL` and network access to that DB, and the DB must already be
   migrated. Deploy in this order: **migrate → seed → build → start** (commands in section 6).
   TODO (verify on Hostinger): the build environment sees the env vars and can reach MySQL.
-- Build command: `npm run build`
+- Build command: `npm run build:hostinger` (Hostinger picks scripts from a dropdown). It runs
+  migrate → seed (only while `SEED_ADMIN_EMAIL` is set) → build.
 - Start command: `npm run start`
   TODO (verify on Hostinger): whether the panel asks for these or infers them, and
   whether a custom entry file is required.

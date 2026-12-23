@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:hostinger": "drizzle-kit migrate && if [ -n \"$SEED_ADMIN_EMAIL\" ]; then tsx src/db/seed.ts; fi && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --dir tests/unit",
