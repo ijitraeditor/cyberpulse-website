@@ -6,11 +6,11 @@ const optional = (max: number) => z.preprocess(blankToUndefined, z.string().trim
 
 export const registrationSchema = z
   .object({
-    fullName: z.string().trim().min(2, "Enter your full name").max(160),
-    email: z.string().trim().toLowerCase().email("Enter a valid email address").max(255),
-    affiliation: z.string().trim().min(2, "Enter your affiliation or organization").max(255),
+    fullName: z.string({ error: "Enter your full name" }).trim().min(2, "Enter your full name").max(160),
+    email: z.string({ error: "Enter a valid email address" }).trim().toLowerCase().email("Enter a valid email address").max(255),
+    affiliation: z.string({ error: "Enter your affiliation or organization" }).trim().min(2, "Enter your affiliation or organization").max(255),
     jobTitle: optional(160),
-    country: z.string().trim().min(2, "Enter your country").max(120),
+    country: z.string({ error: "Enter your country" }).trim().min(2, "Enter your country").max(120),
     phone: optional(40),
     category: z.enum(CATEGORIES, { error: "Choose a registration category" }),
     mode: z.enum(MODES, { error: "Choose in person or virtual" }),
