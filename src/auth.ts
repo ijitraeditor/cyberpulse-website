@@ -16,6 +16,9 @@ class RateLimitedSignin extends CredentialsSignin {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  // Hostinger serves the app behind its own proxy; without this Auth.js rejects the
+  // request host (UntrustedHost) and every /api/auth call returns 500.
+  trustHost: true,
   session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   pages: { signIn: "/admin/login" },
   providers: [
