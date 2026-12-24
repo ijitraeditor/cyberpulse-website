@@ -95,7 +95,7 @@ describe("createUser", () => {
 
   it("never returns hashes from the list", async () => {
     const [first] = await listUsers();
-    expect(first).toEqual({ id: admin, name: "admin@x.org", email: "admin@x.org", role: "admin" });
+    expect(first).toEqual({ id: admin, name: "admin@x.org", email: "admin@x.org", role: "admin", owner: true });
   });
 });
 
@@ -179,9 +179,60 @@ describe("role changes and deletion", () => {
       const a = await addUser("a@x.org", "admin");
       const b = await addUser("b@x.org", "admin");
       const outcomes = await Promise.all([setUserRole(b, "editor", a), setUserRole(a, "editor", b)]);
-      expect(outcomes.sort()).toEqual(["last-admin", "ok"]);
+      // Only the owner (a, the first admin) may demote another admin.
+      // b is refused either way: as not the owner, or as the last admin once a has demoted b.
+      expect(outcomes[0]).toBe("ok");
+      expect(["not-owner", "last-admin"]).toContain(outcomes[1]);
       expect((await rows()).filter((u) => u.role === "admin")).toHaveLength(1);
     }
+  });
+});
+
+describe("owner protection", () => {
+  const NOT_OWNER = { ok: false, errors: { form: ["Only the owner can change another admin's account"] } };
+
+  it("stops a second admin from demoting, deleting or resetting the password of the owner", async () => {
+    const partner = await addUser("partner@x.org", "admin");
+    auth.mockResolvedValue(session(partner));
+    expect(await updateUserRole(admin, "editor")).toEqual(NOT_OWNER);
+    expect(await deleteUser(admin)).toEqual(NOT_OWNER);
+    expect(await resetPassword(admin, "a-brand-new-password")).toEqual(NOT_OWNER);
+    expect(await roleOf(admin)).toBe("admin");
+    expect(await verifyCredentials("admin@x.org", "correct-horse-battery")).not.toBeNull();
+  });
+
+  it("stops a second admin from changing any other admin", async () => {
+    const partner = await addUser("partner@x.org", "admin");
+    const third = await addUser("third@x.org", "admin");
+    auth.mockResolvedValue(session(partner));
+    expect(await updateUserRole(third, "editor")).toEqual(NOT_OWNER);
+    expect(await deleteUser(third)).toEqual(NOT_OWNER);
+    expect(await resetPassword(third, "a-brand-new-password")).toEqual(NOT_OWNER);
+    expect(await roleOf(third)).toBe("admin");
+  });
+
+  it("lets a second admin manage editors and reset their own password", async () => {
+    const partner = await addUser("partner@x.org", "admin");
+    const editor = await addUser("ed@x.org", "editor");
+    auth.mockResolvedValue(session(partner));
+    expect(await resetPassword(partner, "partner-new-password")).toEqual({ ok: true });
+    expect(await resetPassword(editor, "editor-new-password")).toEqual({ ok: true });
+    expect(await deleteUser(editor)).toEqual({ ok: true });
+  });
+
+  it("lets the owner demote, delete and reset another admin", async () => {
+    const partner = await addUser("partner@x.org", "admin");
+    expect(await resetPassword(partner, "a-brand-new-password")).toEqual({ ok: true });
+    expect(await updateUserRole(partner, "editor")).toEqual({ ok: true });
+    await updateUserRole(partner, "admin");
+    expect(await deleteUser(partner)).toEqual({ ok: true });
+  });
+
+  it("marks the owner in the user list", async () => {
+    await addUser("partner@x.org", "admin");
+    const list = await listUsers();
+    expect(list.find((u) => u.id === admin)?.owner).toBe(true);
+    expect(list.filter((u) => u.owner)).toHaveLength(1);
   });
 });
 

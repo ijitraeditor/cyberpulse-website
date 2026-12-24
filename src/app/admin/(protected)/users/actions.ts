@@ -27,10 +27,11 @@ export async function createUser(input: unknown): Promise<UserResult> {
 }
 
 /** Turns the outcome of a guarded role change or deletion into a result. */
-function settle(outcome: GuardedOutcome, verb: "delete" | "demote"): UserResult {
+function settle(outcome: GuardedOutcome, verb: "delete" | "demote" | "reset"): UserResult {
   if (outcome === "missing") return MISSING();
   if (outcome === "last-admin") return fail("form", "At least one admin is required");
   if (outcome === "self") return fail("form", `You can't ${verb} your own account`);
+  if (outcome === "not-owner") return fail("form", "Only the owner can change another admin's account");
   refresh();
   return { ok: true };
 }
@@ -50,15 +51,13 @@ export async function deleteUser(id: number): Promise<UserResult> {
 }
 
 export async function resetPassword(id: number, newPassword: string): Promise<UserResult> {
-  await requireRole("admin");
+  const actor = await requireRole("admin");
   if (!isId(id)) return MISSING();
   const parsed = passwordSchema.safeParse(newPassword);
   if (!parsed.success) {
     return { ok: false, errors: { password: parsed.error.issues.map((i) => i.message) } };
   }
-  if ((await setUserPasswordHash(id, await hashPassword(parsed.data))) === "missing") return MISSING();
-  refresh();
-  return { ok: true };
+  return settle(await setUserPasswordHash(id, await hashPassword(parsed.data), Number(actor.id)), "reset");
 }
 
 /** useActionState adapter for createUser. */

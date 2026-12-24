@@ -38,8 +38,20 @@ export async function verifyCredentials(
   };
 }
 
-export async function listUsers(): Promise<PublicUser[]> {
-  return db.select(publicColumns).from(users).orderBy(asc(users.name), asc(users.id));
+/**
+ * The owner is the first admin account created (the lowest admin id). Only the
+ * owner may demote, delete or reset the password of another admin, and nobody
+ * else can do any of those to the owner.
+ */
+export async function listUsers(): Promise<(PublicUser & { owner: boolean })[]> {
+  const rows = await db.select(publicColumns).from(users).orderBy(asc(users.name), asc(users.id));
+  const ownerId = ownerOf(rows);
+  return rows.map((u) => ({ ...u, owner: u.id === ownerId }));
+}
+
+function ownerOf(rows: { id: number; role: User["role"] }[]): number | null {
+  const ids = rows.filter((u) => u.role === "admin").map((u) => u.id);
+  return ids.length ? Math.min(...ids) : null;
 }
 
 export async function findUserById(id: number): Promise<PublicUser | null> {
@@ -62,12 +74,7 @@ export async function insertUser(
   }
 }
 
-export async function setUserPasswordHash(id: number, passwordHash: string): Promise<"ok" | "missing"> {
-  const [result] = await db.update(users).set({ passwordHash }).where(eq(users.id, id));
-  return result.affectedRows === 0 ? "missing" : "ok";
-}
-
-export type GuardedOutcome = "ok" | "missing" | "last-admin" | "self";
+export type GuardedOutcome = "ok" | "missing" | "last-admin" | "self" | "not-owner";
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
@@ -89,10 +96,13 @@ async function guarded(
       .for("update");
     const [target] = await tx.select({ id: users.id }).from(users).where(eq(users.id, id)).for("update");
     if (!target) return "missing";
-    if (losesAdmin && admins.some((a) => a.id === id)) {
+    const targetIsAdmin = admins.some((a) => a.id === id);
+    if (losesAdmin && targetIsAdmin) {
       if (admins.length === 1) return "last-admin";
       if (id === actorId) return "self";
     }
+    const ownerId = admins.length ? Math.min(...admins.map((a) => a.id)) : null;
+    if (targetIsAdmin && id !== actorId && actorId !== ownerId) return "not-owner";
     await write(tx);
     return "ok";
   });
@@ -102,6 +112,11 @@ export function setUserRole(id: number, role: User["role"], actorId: number) {
   return guarded(id, actorId, role !== "admin", (tx) =>
     tx.update(users).set({ role }).where(eq(users.id, id)),
   );
+}
+
+/** `passwordHash` is already hashed. Anyone may reset their own password. */
+export function setUserPasswordHash(id: number, passwordHash: string, actorId: number) {
+  return guarded(id, actorId, false, (tx) => tx.update(users).set({ passwordHash }).where(eq(users.id, id)));
 }
 
 export function removeUser(id: number, actorId: number) {
